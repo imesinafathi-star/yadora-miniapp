@@ -573,9 +573,9 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="icon-btn" onclick="openPage('settings')" title="همگام‌سازی JSON">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          <span>سینک</span>
+        <button type="button" class="icon-btn" onclick="openPage('settings')" title="ویرایش و انتشار پنل مشتری">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>پنل مشتری</span>
         </button>
         <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="تغییر تم">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -885,42 +885,128 @@
       </div>
     </section>
 
-    <!-- ==================== ۶. تنظیمات و همگام‌سازی مینی‌اپ ==================== -->
+    <!-- ==================== ۶. ویرایشگر پنل مشتری و تنظیمات ==================== -->
     <section id="page-settings" class="page-view">
-      <div class="glass-card" style="border-color:rgba(var(--g0),0.45);">
+      <!-- کارت ۱: انتشار مستقیم بدون کدنویسی روی پنل مشتری -->
+      <div class="glass-card" style="border-color:rgba(var(--g0),0.55);background-image:linear-gradient(145deg,rgba(var(--g0),0.14),rgba(255,255,255,0.02));">
         <div class="section-title">
-          <h2>همگام‌سازی JSON با مینی‌اپ مشتری و بات تلگرام</h2>
+          <h2>انتشار مستقیم تغییرات روی پنل مشتری (بدون کدنویسی)</h2>
+          <span id="ghConnBadge" class="badge badge-warn">نیاز به تنظیم توکن</span>
         </div>
-        <p class="hint" style="margin-bottom:12px;">
-          فایل <strong>catalog.json</strong> فقط قیمت فروش و مدل‌های فریم را دارد (بدون قیمت خرید و اطلاعات مشتریان) و برای آپلود در گیت‌هاب امن است.
-          فایل <strong>yadora_data.json</strong> پشتیبان کامل داشبورد شماست و با <code>bot.py</code> یکپارچه است.
+        <p class="hint" style="margin-bottom:10px;">
+          بعد از ویرایش قیمت‌ها، متن‌ها، بنر، روش‌های ارسال یا عکس مدل‌های فریم، فقط دکمه زیر را بزنید تا تغییرات مستقیم روی پنل مشتری منتشر شود.
         </p>
-        <div class="btn-row" style="margin-bottom:12px;">
-          <button type="button" class="btn btn-primary" onclick="downloadPublicCatalog()">خروجی امن catalog.json (برای گیت‌هاب)</button>
-          <button type="button" class="btn btn-success" onclick="downloadBackupFile()">دانلود پشتیبان کامل yadora_data.json</button>
+
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button type="button" id="btnPublishLive" class="btn btn-primary" style="flex:1;min-width:210px;" onclick="publishToGitHub()">🚀 انتشار مستقیم روی پنل مشتری</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="openCustomerPreview()">مشاهده پنل مشتری</button>
         </div>
-        <div>
-          <label>بازیابی فایل پشتیبان (Restore JSON از بات یا نسخه قبلی)</label>
-          <input type="file" id="restoreFileInput" accept=".json" onchange="restoreBackupFile(event)" />
-        </div>
+        <div id="publishStatusText" class="hint" style="margin-bottom:10px;color:var(--accent);font-weight:700;"></div>
+
+        <details id="ghConfigBox" style="padding:10px 12px;border:1px dashed var(--card-border-strong);border-radius:12px;">
+          <summary style="cursor:pointer;font-weight:800;font-size:0.82rem;">⚙️ تنظیمات اتصال یک‌باره به گیت‌هاب (فقط روی دستگاه خودتان ذخیره می‌شود)</summary>
+          <p class="hint" style="margin:8px 0;">
+            توکن گیت‌هاب فقط در حافظه خصوصی گوشی/مرورگر شما ذخیره می‌شود و هرگز داخل فایل‌های سایت یا بکاپ قرار نمی‌گیرد.
+          </p>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div><label>نام کاربری گیت‌هاب</label><input type="text" id="ghOwner" class="num" placeholder="imesinafathi-star" /></div>
+            <div><label>نام ریپازیتوری مینی‌اپ</label><input type="text" id="ghRepo" class="num" placeholder="yadora-miniapp" /></div>
+            <div><label>شاخه (Branch)</label><input type="text" id="ghBranch" class="num" placeholder="main" /></div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label>توکن دسترسی گیت‌هاب (Fine-grained Token با دسترسی Contents: Read &amp; Write)</label>
+            <input type="password" id="ghToken" class="num" placeholder="github_pat_..." autocomplete="off" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveGhConfig()">ذخیره اتصال گیت‌هاب</button>
+            <button type="button" class="btn btn-sm" onclick="testGhConnection()">تست اتصال</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearGhToken()">پاک کردن توکن</button>
+          </div>
+        </details>
       </div>
 
+      <!-- کارت ۲: ویرایشگر بصری ظاهر و امکانات پنل مشتری -->
       <div class="glass-card">
-        <div class="section-title"><h2>مدیریت مدل‌ها و رنگ‌های فریم قاب (نمایش در مینی‌اپ مشتری)</h2></div>
-        <div class="grid-4" style="margin-bottom:10px;">
-          <input type="text" id="fmCode" placeholder="کد مدل (مثلاً Y-106)" />
-          <input type="text" id="fmName" placeholder="نام مدل (مثلاً نقره‌ای مات)" />
-          <input type="text" id="fmWidth" placeholder="عرض (مثلاً ۲ و ۳ سانتی)" />
-          <input type="text" id="fmImage" placeholder="مسیر عکس (مثلاً frames/y106.jpg)" />
+        <div class="section-title">
+          <h2>ویرایشگر ظاهر، بنر و امکانات پنل مشتری</h2>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveCustomerUiSettings()">ذخیره تنظیمات پنل مشتری</button>
         </div>
-        <div class="btn-row" style="margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <label style="margin:0;">رنگ پیش‌نمایش:</label>
-            <input type="color" id="fmSwatch" value="#c8a165" style="width:48px;min-height:38px;padding:2px;" />
+
+        <div style="margin-bottom:10px;">
+          <label class="chk" style="margin-bottom:6px;"><input type="checkbox" id="uiAnnOn" onchange="saveCustomerUiSettings(true)" /> نمایش بنر اطلاع‌رسانی / تخفیف در بالای پنل مشتری</label>
+          <input type="text" id="uiAnnText" placeholder="مثلاً: ارسال رایگان برای سفارش‌های بالای ۲ میلیون تومان" />
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label>توضیح کوتاه زیر شعار یادورا</label>
+            <input type="text" id="uiStripDesc" placeholder="تولید مستقیم قاب عکس و چاپ باکیفیت در سایزها و مدل‌های متنوع" />
           </div>
+          <div>
+            <label>پیام راهنما در مرحله ثبت و ارسال (اختیاری)</label>
+            <input type="text" id="uiCheckoutHint" placeholder="مثلاً: زمان آماده‌سازی سفارش ۲ تا ۳ روز کاری است" />
+          </div>
+        </div>
+
+        <label style="margin-bottom:6px;">بخش‌های فعال در پنل مشتری:</label>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <label class="chk"><input type="checkbox" id="uiShowListA" /> نمایش لیست <span class="lbl-a"></span></label>
+          <label class="chk"><input type="checkbox" id="uiShowListB" /> نمایش لیست <span class="lbl-b"></span></label>
+          <label class="chk"><input type="checkbox" id="uiShowModels" /> نمایش گالری مدل‌های فریم</label>
+          <label class="chk"><input type="checkbox" id="uiAllowCustom" /> امکان سفارش ابعاد اختصاصی</label>
+          <label class="chk"><input type="checkbox" id="uiShowContact" /> نمایش تلفن و آدرس کارگاه</label>
+        </div>
+
+        <label style="margin-bottom:6px;">روش‌های تحویل و ارسال فعال برای مشتریان:</label>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <label class="chk"><input type="checkbox" id="uiShipPickup" /> تحویل حضوری</label>
+          <label class="chk"><input type="checkbox" id="uiShipCourier" /> پیک (درون‌شهری)</label>
+          <label class="chk"><input type="checkbox" id="uiShipPost" /> ارسال با پست</label>
+          <label class="chk"><input type="checkbox" id="uiShipTipax" /> تیپاکس / باربری</label>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveCustomerUiSettings()">ذخیره تغییرات پنل مشتری</button>
+      </div>
+
+      <!-- کارت ۳: مدیریت مدل‌ها و آپلود مستقیم عکس فریم قاب -->
+      <div class="glass-card">
+        <div class="section-title"><h2>مدیریت مدل‌ها و عکس‌های فریم قاب (آپلود مستقیم از گالری)</h2></div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div><label>کد مدل *</label><input type="text" id="fmCode" placeholder="مثلاً Y-106" /></div>
+          <div><label>نام مدل / رنگ *</label><input type="text" id="fmName" placeholder="مثلاً طلایی پتینه" /></div>
+          <div><label>پهنای پروفیل</label><input type="text" id="fmWidth" placeholder="مثلاً ۲ و ۳ سانتی" /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;align-items:center;">
+          <div>
+            <label>انتخاب عکس واقعی فریم از گالری گوشی/کامپیوتر (اختیاری)</label>
+            <input type="file" id="fmPhotoInput" accept="image/*" onchange="handleNewFramePhoto(event)" />
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="logo-preview-box" id="fmNewPreview" style="width:62px;height:62px;"><span>بدون عکس</span></div>
+            <div>
+              <label style="margin-bottom:4px;">رنگ جایگزین:</label>
+              <input type="color" id="fmSwatch" value="#c8a165" style="width:54px;min-height:36px;padding:2px;" />
+            </div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-bottom:12px;">
           <button type="button" class="btn btn-primary btn-sm" onclick="addFrameModel()">+ افزودن مدل فریم</button>
+          <span class="hint">با زدن «انتشار مستقیم»، عکس‌های جدید خودکار در پوشه frames/ گیت‌هاب آپلود می‌شوند.</span>
         </div>
         <div id="frameModelsAdminList"></div>
+      </div>
+
+      <!-- کارت ۴: پشتیبان‌گیری و بازیابی دستی JSON -->
+      <div class="glass-card">
+        <div class="section-title"><h2>پشتیبان‌گیری و بازیابی دستی (JSON)</h2></div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-sm" onclick="downloadPublicCatalog()">دانلود دستی catalog.json</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="downloadBackupFile()">دانلود پشتیبان کامل yadora_data.json</button>
+        </div>
+        <div>
+          <label>بازیابی فایل پشتیبان (Restore JSON از بات یا بکاپ قبلی)</label>
+          <input type="file" id="restoreFileInput" accept=".json" onchange="restoreBackupFile(event)" />
+        </div>
       </div>
 
       <div class="glass-card">
@@ -1291,6 +1377,18 @@
         margins: { lab: 10, photo: 20, retail: 40, roundMode: 1000 },
         tierNames: { lab: 'تعرفه عمده', photo: 'تعرفه همکار', retail: 'تعرفه تکی' },
         listNames: { A: 'انواع قاب عکس', B: 'چاپ عکس و شاسی' },
+        customerUi: {
+          announcementOn: false,
+          announcementText: '',
+          brandStripDesc: 'تولید مستقیم قاب عکس و چاپ باکیفیت در سایزها و مدل‌های متنوع',
+          showListA: true,
+          showListB: true,
+          showFrameModels: true,
+          allowCustomOrders: true,
+          showContactCard: true,
+          checkoutHint: '',
+          enabledShips: ['pickup', 'courier', 'post', 'tipax']
+        },
         frameModels: [
           { code: 'Y-101', name: 'مشکی مات کلاسیک', width: 'همه پهناها', swatch: '#1c1c1e', image: '' },
           { code: 'Y-102', name: 'سفید صدفی', width: 'همه پهناها', swatch: '#f5f3ee', image: '' },
@@ -1377,6 +1475,10 @@
       if (!Array.isArray(appData.photoCols) || !appData.photoCols.length) appData.photoCols = def.photoCols;
       if (!Array.isArray(appData.frameRows23)) appData.frameRows23 = def.frameRows23;
       if (!Array.isArray(appData.photoRows)) appData.photoRows = def.photoRows;
+      appData.customerUi = Object.assign({}, def.customerUi, appData.customerUi || {});
+      if (!Array.isArray(appData.customerUi.enabledShips) || !appData.customerUi.enabledShips.length) {
+        appData.customerUi.enabledShips = ['pickup', 'courier', 'post', 'tipax'];
+      }
       if (!Array.isArray(appData.frameModels) || !appData.frameModels.length) appData.frameModels = def.frameModels;
       if (!Array.isArray(appData.customers)) appData.customers = [];
       if (!Array.isArray(appData.workshopPayments)) appData.workshopPayments = [];
@@ -1528,6 +1630,8 @@
       $id('lblA').value = appData.listNames.A;
       $id('lblB').value = appData.listNames.B;
 
+      syncCustomerUiControls();
+      loadGhConfigUI();
       updateAssetPreviews();
       renderFrameModelsAdmin();
       selectPriceTier(currentTierView);
@@ -2720,18 +2824,142 @@
       saveData(); syncAllUI(); toast('تنظیمات یادورا ذخیره شد');
     }
 
+    // ===== Visual Customer Panel Editor (بدون کدنویسی) =====
+    let pendingNewFrameDataUri = '';
+
+    function syncCustomerUiControls() {
+      const ui = appData.customerUi || {};
+      if (!$id('uiAnnOn')) return;
+      $id('uiAnnOn').checked = !!ui.announcementOn;
+      $id('uiAnnText').value = ui.announcementText || '';
+      $id('uiStripDesc').value = ui.brandStripDesc || '';
+      $id('uiCheckoutHint').value = ui.checkoutHint || '';
+      $id('uiShowListA').checked = ui.showListA !== false;
+      $id('uiShowListB').checked = ui.showListB !== false;
+      $id('uiShowModels').checked = ui.showFrameModels !== false;
+      $id('uiAllowCustom').checked = ui.allowCustomOrders !== false;
+      $id('uiShowContact').checked = ui.showContactCard !== false;
+      const ships = Array.isArray(ui.enabledShips) ? ui.enabledShips : ['pickup', 'courier', 'post', 'tipax'];
+      $id('uiShipPickup').checked = ships.includes('pickup');
+      $id('uiShipCourier').checked = ships.includes('courier');
+      $id('uiShipPost').checked = ships.includes('post');
+      $id('uiShipTipax').checked = ships.includes('tipax');
+    }
+
+    function saveCustomerUiSettings(silent) {
+      const enabledShips = [];
+      if ($id('uiShipPickup').checked) enabledShips.push('pickup');
+      if ($id('uiShipCourier').checked) enabledShips.push('courier');
+      if ($id('uiShipPost').checked) enabledShips.push('post');
+      if ($id('uiShipTipax').checked) enabledShips.push('tipax');
+      if (!enabledShips.length) {
+        enabledShips.push('pickup');
+        $id('uiShipPickup').checked = true;
+      }
+      let showA = $id('uiShowListA').checked;
+      let showB = $id('uiShowListB').checked;
+      if (!showA && !showB) { showA = true; $id('uiShowListA').checked = true; }
+
+      appData.customerUi = {
+        announcementOn: !!$id('uiAnnOn').checked,
+        announcementText: ($id('uiAnnText').value || '').trim().slice(0, 180),
+        brandStripDesc: ($id('uiStripDesc').value || '').trim().slice(0, 160),
+        checkoutHint: ($id('uiCheckoutHint').value || '').trim().slice(0, 260),
+        showListA: showA,
+        showListB: showB,
+        showFrameModels: !!$id('uiShowModels').checked,
+        allowCustomOrders: !!$id('uiAllowCustom').checked,
+        showContactCard: !!$id('uiShowContact').checked,
+        enabledShips
+      };
+      saveData();
+      if (!silent) toast('تنظیمات پنل مشتری ذخیره شد (برای اعمال زنده روی «انتشار مستقیم» بزنید)');
+    }
+
+    function compressImageToDataUri(file, maxDim = 640, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const s = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(img.naturalWidth * s));
+            c.height = Math.max(1, Math.round(img.naturalHeight * s));
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => reject(new Error('تصویر معتبر نیست'));
+          img.src = e.target.result;
+        };
+        rd.onerror = () => reject(new Error('خواندن فایل ناموفق بود'));
+        rd.readAsDataURL(file);
+      });
+    }
+
+    async function handleNewFramePhoto(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      try {
+        pendingNewFrameDataUri = await compressImageToDataUri(f, 640, 0.82);
+        $id('fmNewPreview').innerHTML = `<img src="${pendingNewFrameDataUri}" alt="پیش‌نمایش" />`;
+        toast('عکس فریم آماده ثبت شد');
+      } catch (err) { toast(err.message); }
+      ev.target.value = '';
+    }
+
+    async function replaceFrameModelPhoto(idx, ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      try {
+        const uri = await compressImageToDataUri(f, 640, 0.82);
+        appData.frameModels[idx].pendingDataUri = uri;
+        appData.frameModels[idx].image = uri;
+        saveData();
+        renderFrameModelsAdmin();
+        toast('عکس مدل فریم جایگزین شد (برای انتشار روی گیت‌هاب دکمه انتشار را بزنید)');
+      } catch (err) { toast(err.message); }
+      ev.target.value = '';
+    }
+
+    function moveFrameModel(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= appData.frameModels.length) return;
+      const tmp = appData.frameModels[idx];
+      appData.frameModels[idx] = appData.frameModels[target];
+      appData.frameModels[target] = tmp;
+      saveData(); renderFrameModelsAdmin();
+    }
+
     function renderFrameModelsAdmin() {
       const box = $id('frameModelsAdminList'); if (!box) return;
-      box.innerHTML = appData.frameModels.map((m, i) => `
-        <div class="stat-box" style="margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="width:20px;height:20px;border-radius:6px;background:${esc(m.swatch || '#c8a165')};border:1px solid var(--card-border-strong);display:inline-block;"></span>
-            <strong>${esc(m.code)} — ${esc(m.name)}</strong>
-            <span class="hint">${esc(m.width || '')}${m.image ? ' | ' + esc(m.image) : ''}</span>
+      box.innerHTML = appData.frameModels.map((m, i) => {
+        const prevSrc = m.pendingDataUri || m.image || '';
+        const thumb = prevSrc
+          ? `<img src="${esc(prevSrc)}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;border:1px solid var(--card-border-strong);background:#fff;" alt="" />`
+          : `<span style="width:42px;height:42px;border-radius:8px;background:${esc(m.swatch || '#c8a165')};border:2px solid var(--card-border-strong);display:inline-block;flex-shrink:0;"></span>`;
+        const upId = `fmRep_${i}`;
+        return `
+        <div class="stat-box" style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${thumb}
+            <div style="min-width:0;">
+              <div><strong>${esc(m.code)} — ${esc(m.name)}</strong></div>
+              <div class="hint">${esc(m.width || '')}${m.pendingDataUri ? ' | 🟡 عکس آماده انتشار' : (m.image ? ' | ✅ دارای عکس' : '')}</div>
+            </div>
           </div>
-          <button type="button" class="btn btn-danger btn-sm" onclick="delFrameModel(${i})">حذف</button>
-        </div>`).join('') || '<p class="hint">مدلی ثبت نشده است.</p>';
+          <div class="btn-row">
+            <input type="file" id="${upId}" accept="image/*" style="display:none;" onchange="replaceFrameModelPhoto(${i}, event)" />
+            <button type="button" class="btn btn-sm" onclick="$id('${upId}').click()">تغییر عکس</button>
+            <button type="button" class="btn btn-sm" onclick="moveFrameModel(${i},-1)" title="بالا">↑</button>
+            <button type="button" class="btn btn-sm" onclick="moveFrameModel(${i},1)" title="پایین">↓</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="delFrameModel(${i})">حذف</button>
+          </div>
+        </div>`;
+      }).join('') || '<p class="hint">مدلی ثبت نشده است.</p>';
     }
+
     function addFrameModel() {
       const code = ($id('fmCode').value || '').trim(), name = ($id('fmName').value || '').trim();
       if (!code || !name) { toast('کد و نام مدل فریم را وارد کنید'); return; }
@@ -2739,24 +2967,120 @@
         code, name,
         width: ($id('fmWidth').value || '').trim() || 'همه پهناها',
         swatch: $id('fmSwatch').value || '#c8a165',
-        image: ($id('fmImage').value || '').trim()
+        image: pendingNewFrameDataUri || '',
+        pendingDataUri: pendingNewFrameDataUri || ''
       });
-      ['fmCode', 'fmName', 'fmWidth', 'fmImage'].forEach(k => { $id(k).value = ''; });
-      saveData(); renderFrameModelsAdmin(); toast('مدل فریم اضافه شد');
+      pendingNewFrameDataUri = '';
+      $id('fmNewPreview').innerHTML = '<span>بدون عکس</span>';
+      ['fmCode', 'fmName', 'fmWidth'].forEach(k => { $id(k).value = ''; });
+      saveData(); renderFrameModelsAdmin(); toast('مدل فریم اضافه شد (برای انتشار دکمه انتشار مستقیم را بزنید)');
     }
     function delFrameModel(i) { appData.frameModels.splice(i, 1); saveData(); renderFrameModelsAdmin(); }
 
-    // ===== JSON Backup, Restore & Secure catalog.json Export =====
-    function downloadBackupFile() {
-      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `yadora_data_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      toast('پشتیبان کامل yadora_data.json دانلود شد');
+    // ===== GitHub API Direct One-Click Publish (Zero Coding!) =====
+    const GH_STORAGE_KEY = 'yadora_gh_sync_v1';
+
+    function getGhConfig() {
+      try {
+        const raw = localStorage.getItem(GH_STORAGE_KEY);
+        if (raw) return Object.assign({ owner: 'imesinafathi-star', repo: 'yadora-miniapp', branch: 'main', token: '' }, JSON.parse(raw));
+      } catch (_) {}
+      return { owner: 'imesinafathi-star', repo: 'yadora-miniapp', branch: 'main', token: '' };
     }
 
-    function downloadPublicCatalog() {
+    function loadGhConfigUI() {
+      const cfg = getGhConfig();
+      if (!$id('ghOwner')) return;
+      $id('ghOwner').value = cfg.owner || 'imesinafathi-star';
+      $id('ghRepo').value = cfg.repo || 'yadora-miniapp';
+      $id('ghBranch').value = cfg.branch || 'main';
+      $id('ghToken').value = cfg.token || '';
+      const badge = $id('ghConnBadge');
+      if (cfg.token) {
+        badge.textContent = 'متصل به گیت‌هاب';
+        badge.className = 'badge badge-paid';
+      } else {
+        badge.textContent = 'نیاز به تنظیم توکن';
+        badge.className = 'badge badge-warn';
+      }
+    }
+
+    function saveGhConfig() {
+      const cfg = {
+        owner: ($id('ghOwner').value || '').trim() || 'imesinafathi-star',
+        repo: ($id('ghRepo').value || '').trim() || 'yadora-miniapp',
+        branch: ($id('ghBranch').value || '').trim() || 'main',
+        token: ($id('ghToken').value || '').trim()
+      };
+      localStorage.setItem(GH_STORAGE_KEY, JSON.stringify(cfg));
+      loadGhConfigUI();
+      toast('تنظیمات اتصال گیت‌هاب روی دستگاه شما ذخیره شد');
+    }
+
+    function clearGhToken() {
+      if (!confirm('توکن گیت‌هاب از این دستگاه پاک شود؟')) return;
+      const cfg = getGhConfig();
+      cfg.token = '';
+      localStorage.setItem(GH_STORAGE_KEY, JSON.stringify(cfg));
+      loadGhConfigUI();
+      toast('توکن پاک شد');
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function ghPutFile(cfg, filePath, base64Content, commitMsg) {
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${filePath}`;
+      const headers = {
+        'Authorization': `Bearer ${cfg.token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      let sha = undefined;
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers });
+      if (getRes.ok) {
+        const info = await getRes.json();
+        sha = info.sha;
+      } else if (getRes.status !== 404) {
+        const err = await getRes.json().catch(() => ({}));
+        throw new Error(err.message || `خطای دریافت وضعیت فایل (${getRes.status})`);
+      }
+
+      const body = { message: commitMsg, content: base64Content, branch: cfg.branch };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `خطای آپلود در گیت‌هاب (${putRes.status})`);
+      }
+      return await putRes.json();
+    }
+
+    async function testGhConnection() {
+      saveGhConfig();
+      const cfg = getGhConfig();
+      if (!cfg.token) { toast('ابتدا توکن گیت‌هاب را وارد کنید'); return; }
+      $id('publishStatusText').textContent = 'در حال بررسی اتصال به ریپازیتوری...';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, {
+          headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error(`کد خطا ${res.status} — توکن یا نام ریپازیتوری را چک کنید`);
+        const info = await res.json();
+        $id('publishStatusText').textContent = `✅ اتصال برقرار است (${info.full_name})`;
+        toast('اتصال به گیت‌هاب با موفقیت تایید شد');
+      } catch (e) {
+        $id('publishStatusText').textContent = `❌ ${e.message}`;
+        toast('اتصال ناموفق بود');
+      }
+    }
+
+    function buildPublicCatalogObject() {
       const catsA = [];
       appData.frameCols.forEach((col, ci) => {
         const items = [];
@@ -2793,8 +3117,16 @@
         if (items.length) catsB.push({ id: `p${ci}`, name: col.name, items });
       });
 
-      const catObj = {
-        version: 2,
+      const cleanModels = (appData.frameModels || []).map(m => ({
+        code: m.code,
+        name: m.name,
+        width: m.width || '',
+        swatch: m.swatch || '#c8a165',
+        image: m.image || ''
+      }));
+
+      return {
+        version: 3,
         updatedAt: fmtDate(Date.now()),
         brandTitle: appData.brandTitle || 'یادورا',
         brandEn: appData.brandEn || 'YADORA',
@@ -2807,17 +3139,92 @@
         palette: appData.palette || 'gold',
         tierNames: appData.tierNames,
         listNames: appData.listNames,
-        frameModels: appData.frameModels,
+        customerUi: appData.customerUi || {},
+        frameModels: cleanModels,
         categoriesA: catsA,
         categoriesB: catsB
       };
+    }
 
+    async function publishToGitHub() {
+      saveCustomerUiSettings(true);
+      const cfg = getGhConfig();
+      if (!cfg.token) {
+        $id('ghConfigBox').open = true;
+        $id('ghToken').focus();
+        toast('برای انتشار مستقیم، یک‌بار توکن گیت‌هاب را در کادر پایین وارد و ذخیره کنید', 4000);
+        return;
+      }
+
+      const btn = $id('btnPublishLive');
+      const statusEl = $id('publishStatusText');
+      btn.disabled = true;
+      btn.textContent = 'در حال انتشار...';
+      statusEl.textContent = '⏳ در حال آماده‌سازی اطلاعات و عکس‌ها...';
+
+      try {
+        let uploadedCount = 0;
+        for (let i = 0; i < appData.frameModels.length; i++) {
+          const m = appData.frameModels[i];
+          const rawData = m.pendingDataUri || (String(m.image || '').startsWith('data:image/') ? m.image : '');
+          if (rawData && rawData.includes('base64,')) {
+            const slug = enDigits(String(m.code || `model_${i}`)).toLowerCase().replace(/[^a-z0-9_-]+/g, '_') || `frame_${i}`;
+            const relPath = `frames/${slug}.jpg`;
+            statusEl.textContent = `⏳ در حال آپلود تصویر مدل ${m.code}...`;
+            await ghPutFile(cfg, relPath, rawData.split('base64,')[1], `Upload frame photo ${relPath}`);
+            m.image = relPath;
+            delete m.pendingDataUri;
+            uploadedCount++;
+          }
+        }
+        if (uploadedCount > 0) {
+          saveData();
+          renderFrameModelsAdmin();
+        }
+
+        statusEl.textContent = '⏳ در حال به‌روزرسانی catalog.json روی گیت‌هاب...';
+        const catObj = buildPublicCatalogObject();
+        const jsonBase64 = utf8ToBase64(JSON.stringify(catObj, null, 2));
+        await ghPutFile(cfg, 'catalog.json', jsonBase64, `Update Yadora customer panel (${new Date().toISOString().slice(0, 16)})`);
+
+        const nowLabel = `${fmtDate(Date.now())} ساعت ${fmtTime(Date.now())}`;
+        statusEl.textContent = `✅ منتشر شد (${nowLabel}) — تغییرات تا ۳۰ تا ۶۰ ثانیه دیگر روی پنل مشتری دیده می‌شود.`;
+        haptic('success');
+        toast('تغییرات با موفقیت روی پنل مشتری منتشر شد');
+      } catch (e) {
+        statusEl.textContent = `❌ خطا در انتشار: ${e.message}`;
+        haptic('error');
+        toast('انتشار ناموفق بود: ' + e.message, 4500);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 انتشار مستقیم روی پنل مشتری';
+      }
+    }
+
+    function openCustomerPreview() {
+      window.open(`./index.html?tier=retail&v=${Date.now()}`, '_blank');
+    }
+
+    // ===== JSON Backup, Restore & Manual catalog.json Export =====
+    function downloadBackupFile() {
+      const cleanCopy = JSON.parse(JSON.stringify(appData));
+      const blob = new Blob([JSON.stringify(cleanCopy, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `yadora_data_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      toast('پشتیبان کامل yadora_data.json دانلود شد');
+    }
+
+    function downloadPublicCatalog() {
+      saveCustomerUiSettings(true);
+      const catObj = buildPublicCatalogObject();
       const blob = new Blob([JSON.stringify(catObj, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'catalog.json';
       a.click();
-      toast('فایل امن catalog.json برای آپلود در گیت‌هاب دانلود شد');
+      toast('فایل امن catalog.json برای آپلود دستی دانلود شد');
     }
 
     function restoreBackupFile(event) {

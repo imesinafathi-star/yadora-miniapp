@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updatedAt": "۱۴۰۵/۱۰/۰۳",
   "brandTitle": "یادورا",
   "brandEn": "YADORA",
@@ -275,5 +275,22 @@
         }
       ]
     }
-  ]
+  ],
+  "customerUi": {
+    "announcementOn": false,
+    "announcementText": "",
+    "brandStripDesc": "تولید مستقیم قاب عکس و چاپ باکیفیت در سایزها و مدل‌های متنوع",
+    "showListA": true,
+    "showListB": true,
+    "showFrameModels": true,
+    "allowCustomOrders": true,
+    "showContactCard": true,
+    "checkoutHint": "",
+    "enabledShips": [
+      "pickup",
+      "courier",
+      "post",
+      "tipax"
+    ]
+  }
 }
