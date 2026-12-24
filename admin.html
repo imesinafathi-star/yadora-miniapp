@@ -1,0 +1,3111 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0d10" />
+  <title>یادورا (YADORA) — داشبورد مدیریت</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <style>
+    :root {
+      --g0: 193, 152, 92;
+      --g1: 122, 90, 44;
+      --accent: #c8a165;
+      --accent-soft: rgba(193, 152, 92, 0.15);
+      --on-accent: #0e0e11;
+      --bg-main: #0d0d10;
+      --card-bg: rgba(255, 255, 255, 0.055);
+      --card-border: rgba(255, 255, 255, 0.13);
+      --card-border-strong: rgba(255, 255, 255, 0.22);
+      --input-bg: rgba(18, 20, 27, 0.82);
+      --nav-bg: rgba(16, 17, 22, 0.92);
+      --modal-bg: #13151c;
+      --hi: rgba(255, 255, 255, 0.15);
+      --text-main: #faf7f0;
+      --text-muted: #a69f8f;
+      --table-header: #1d1a14;
+      --table-row-even: rgba(255, 255, 255, 0.03);
+      --success: #5fb584;
+      --danger: #d46d60;
+      --danger-soft: rgba(212, 109, 96, 0.16);
+      --warning: #d8af6c;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+    }
+
+    :root[data-theme="light"] {
+      --accent: #9a743b;
+      --accent-soft: rgba(154, 116, 59, 0.12);
+      --on-accent: #ffffff;
+      --bg-main: #f5f0e5;
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(23, 20, 15, 0.11);
+      --card-border-strong: rgba(23, 20, 15, 0.2);
+      --input-bg: #ffffff;
+      --nav-bg: rgba(250, 247, 240, 0.95);
+      --modal-bg: #faf7f0;
+      --hi: rgba(255, 255, 255, 0.92);
+      --text-main: #17140f;
+      --text-muted: #6c6558;
+      --table-header: #17140f;
+      --table-row-even: #faf7f0;
+      --success: #2e7d52;
+      --danger: #b4534a;
+      --danger-soft: rgba(180, 83, 74, 0.12);
+      --warning: #a68243;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: 'Vazirmatn', system-ui, -apple-system, Tahoma, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      overscroll-behavior-y: none;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-size: 14.5px;
+      line-height: 1.55;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 92% 4%, rgba(var(--g0), 0.2), transparent 44%),
+        radial-gradient(circle at 6% 86%, rgba(var(--g1), 0.16), transparent 46%);
+    }
+
+    .num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+
+    /* ===== Header ===== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 14px;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      object-fit: cover;
+      background: #fff;
+      flex-shrink: 0;
+      border: 1px solid rgba(var(--g0), 0.45);
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-title-row { display: flex; align-items: baseline; gap: 6px; }
+    .brand-text h1 { font-size: 1rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+    .brand-en { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: var(--text-muted); }
+    .brand-text p { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .icon-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 100ms var(--ease-out), border-color 150ms;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* ===== Container & Cards ===== */
+    .container { max-width: 960px; margin: 12px auto 0; padding: 0 12px; }
+
+    .glass-card {
+      background: var(--card-bg);
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-bottom: 13px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2), inset 0 1px 0 var(--hi);
+    }
+
+    :root[data-theme="light"] .glass-card {
+      background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.25));
+      box-shadow: 0 4px 18px rgba(23, 20, 15, 0.06), inset 0 1px 0 var(--hi);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .section-title h2 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* ===== Grid & Controls ===== */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 640px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 400px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
+
+    label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border-strong);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 150ms, box-shadow 150ms;
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+    input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; accent-color: var(--accent); }
+    input[type="file"] { min-height: 0; padding: 8px; font-size: 0.82rem; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    :root[data-theme="dark"] select option { background: #171a23; color: #faf7f0; }
+
+    .btn {
+      min-height: 42px;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border-strong);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 100ms var(--ease-out), opacity 150ms;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 0.75rem; border-radius: 9px; }
+    .btn-primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+    .btn-success { background: var(--success); color: #ffffff; border-color: transparent; }
+    .btn-danger { background: var(--danger); color: #ffffff; border-color: transparent; }
+    .btn-warning { background: var(--warning); color: #0e0e11; border-color: transparent; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      background: var(--input-bg);
+      font-size: 0.8rem;
+      color: var(--text-main);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* ===== Pills & Tabs ===== */
+    .tier-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tier-pill {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 150ms, color 150ms, border-color 150ms;
+    }
+    .tier-pill.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+    .seg { display: flex; gap: 6px; padding: 4px; border-radius: 13px; background: var(--input-bg); border: 1px solid var(--card-border); margin-bottom: 12px; }
+    .seg-btn { flex: 1; min-height: 38px; border: none; border-radius: 10px; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
+    .seg-btn.on { background: var(--accent); color: var(--on-accent); }
+
+    /* ===== Tables ===== */
+    .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid var(--card-border); }
+    table.price-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 560px; }
+    table.price-table th {
+      background: var(--table-header);
+      color: #ffffff;
+      padding: 8px 5px;
+      text-align: center;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    table.price-table td { padding: 5px 4px; text-align: center; border: 1px solid var(--card-border); }
+    table.price-table tr:nth-child(even) { background: var(--table-row-even); }
+
+    .col-size { font-weight: 800; background: var(--accent-soft); direction: ltr; }
+    .col-price { font-weight: 700; color: var(--accent); }
+    .cell-input {
+      min-height: 34px;
+      padding: 4px 5px;
+      border-radius: 7px;
+      background: transparent;
+      border: 1px dashed transparent;
+      text-align: center;
+      font-size: 14px;
+      font-weight: inherit;
+      color: inherit;
+    }
+    .cell-input:focus { border-color: var(--accent); background: var(--input-bg); box-shadow: none; }
+    .cell-input.manual { background: rgba(var(--g0), 0.2); border-color: var(--warning); color: var(--warning); }
+    .cell-input.auto { border-color: var(--card-border); }
+
+    /* ===== Stat Boxes & Badges ===== */
+    .stat-box {
+      padding: 12px;
+      border-radius: 13px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: inset 0 1px 0 var(--hi);
+    }
+    .stat-box .label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; }
+    .stat-box .val { font-size: 0.96rem; font-weight: 800; word-break: break-word; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .badge-paid { background: rgba(95, 181, 132, 0.2); color: var(--success); }
+    .badge-unpaid { background: var(--danger-soft); color: var(--danger); }
+    .badge-warn { background: var(--accent-soft); color: var(--warning); }
+
+    /* ===== Invoice Accordion ===== */
+    .inv-card {
+      margin-bottom: 9px;
+      border-radius: 13px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+    }
+    .inv-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 13px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.86rem;
+      user-select: none;
+    }
+    .inv-shop { font-weight: 600; font-size: 0.76rem; color: var(--text-muted); }
+    .inv-dot { width: 9px; height: 9px; border-radius: 50%; margin-inline-start: auto; flex-shrink: 0; }
+    .inv-dot.paid { background: var(--success); }
+    .inv-dot.unpaid { background: var(--danger); }
+    .inv-chev { transition: transform 180ms var(--ease-out); color: var(--text-muted); }
+    .inv-card.open .inv-chev { transform: rotate(180deg); }
+    .inv-body { display: none; padding: 8px 13px 13px; border-top: 1px dashed var(--card-border); }
+    .inv-card.open .inv-body { display: block; }
+    .inv-line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; padding: 5px 0; border-bottom: 1px dashed var(--card-border); }
+    .inv-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; }
+
+    /* ===== Palette Grid & Logo Box ===== */
+    .pal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .pal-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pal-btn.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .pal-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
+
+    .logo-preview-box {
+      width: 88px;
+      height: 88px;
+      border-radius: 12px;
+      border: 1px dashed var(--card-border-strong);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .logo-preview-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .logo-preview-box span { font-size: 0.68rem; color: #6c6558; text-align: center; padding: 4px; }
+
+    /* ===== Modals ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-overlay.top { z-index: 160; }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 720px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--modal-bg);
+      border: 1px solid var(--card-border-strong);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    @media (max-width: 640px) {
+      .modal-overlay { align-items: flex-end; padding: 0; }
+      .modal-box { border-radius: 22px 22px 0 0; max-height: 94dvh; max-width: none; }
+    }
+    .img-preview-wrap { background: #e6dec9; border-radius: 12px; padding: 8px; overflow: auto; max-height: 66dvh; }
+    .img-preview-wrap img { width: 100%; height: auto; display: block; background: #fff; }
+
+    #exportStage { position: fixed; top: 0; left: -30000px; visibility: hidden; pointer-events: none; }
+    #printReportArea { display: none; }
+    #printReportArea.screen-open { display: block; position: fixed; inset: 0; z-index: 220; background: #fff; overflow: auto; }
+
+    /* ===== Toast ===== */
+    #toast {
+      position: fixed;
+      bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #17140f;
+      color: #faf7f0;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+      max-width: 90vw;
+      text-align: center;
+      border: 1px solid rgba(var(--g0), 0.4);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== Floating Pill Bottom Nav ===== */
+    .bottom-nav {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      max-width: 780px;
+      margin-inline: auto;
+      height: 66px;
+      border-radius: 34px;
+      padding: 5px;
+      gap: 2px;
+      display: flex;
+      align-items: center;
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 var(--hi);
+    }
+
+    .nav-item {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      border: none;
+      border-radius: 28px;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: background-color 160ms, color 160ms, transform 100ms;
+    }
+    .nav-item:active { transform: scale(0.95); }
+    .nav-item.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 1px 0 var(--hi), 0 0 0 1px rgba(var(--g0), 0.28);
+    }
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      inset-inline-end: calc(50% - 20px);
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+    .hint { font-size: 0.74rem; color: var(--text-muted); line-height: 1.7; }
+    .hidden { display: none !important; }
+
+    @media print {
+      @page { margin: 8mm; }
+      body.print-preview > *:not(#imgPreviewModal),
+      body.print-report > *:not(#printReportArea) { display: none !important; }
+      body.print-preview, body.print-report { background: #fff !important; padding: 0 !important; }
+      body.print-preview #imgPreviewModal { position: static; display: block !important; background: #fff; padding: 0; }
+      body.print-preview #imgPreviewModal .modal-box { max-height: none; overflow: visible; border: none; padding: 0; max-width: none; background: #fff; }
+      .no-print { display: none !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-box">
+        <img id="topLogo" class="brand-logo" src="data:image/jpeg;base64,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" alt="لوگوی یادورا" />
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 id="topBrandName">یادورا</h1>
+            <span class="brand-en">YADORA</span>
+          </div>
+          <p id="topBrandSub">داشبورد مدیریت تولیدی قاب عکس و چاپ عکس</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" onclick="openPage('settings')" title="همگام‌سازی JSON">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>سینک</span>
+        </button>
+        <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="تغییر تم">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== ۱. قیمت‌ها ==================== -->
+    <section id="page-prices" class="page-view active">
+      <div class="glass-card">
+        <div class="section-title">
+          <h2>ضرایب سود و تنظیم سراسری قیمت‌ها</h2>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveSettingsAndRecalc()">ذخیره ضرایب</button>
+        </div>
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div><label>سود <span class="tn-lab"></span> (٪)</label><input type="number" id="marginLab" onchange="saveSettingsAndRecalc()" /></div>
+          <div><label>سود <span class="tn-photo"></span> (٪)</label><input type="number" id="marginPhoto" onchange="saveSettingsAndRecalc()" /></div>
+          <div><label>سود <span class="tn-retail"></span> (٪)</label><input type="number" id="marginRetail" onchange="saveSettingsAndRecalc()" /></div>
+          <div>
+            <label>رند کردن قیمت‌ها</label>
+            <select id="roundMode" onchange="saveSettingsAndRecalc()">
+              <option value="1000">رند به ۱,۰۰۰ تومان</option>
+              <option value="5000">رند به ۵,۰۰۰ تومان</option>
+              <option value="1">بدون رند کردن</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row" style="padding-top:10px;border-top:1px dashed var(--card-border);">
+          <input type="number" id="globalPercentInput" placeholder="تغییر درصدی (مثلاً 10 یا -5)" style="max-width:210px;" />
+          <button type="button" class="btn btn-warning btn-sm" onclick="applyGlobalPercentChange()">اعمال روی کل پایه</button>
+          <button type="button" class="btn btn-danger btn-sm" style="margin-inline-start:auto;" onclick="resetFactoryPrices()">بازنشانی پیش‌فرض</button>
+        </div>
+      </div>
+
+      <div class="seg">
+        <button type="button" id="tabBtnFrames" class="seg-btn on" onclick="switchPriceCategory('frames')"><span class="lbl-a"></span></button>
+        <button type="button" id="tabBtnPhotos" class="seg-btn" onclick="switchPriceCategory('photos')"><span class="lbl-b"></span></button>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <h2>جدول قیمت‌ها و خروجی</h2>
+          <div class="btn-row">
+            <button type="button" class="btn btn-success btn-sm" onclick="exportPriceListImage()">عکس لیست (PNG)</button>
+            <button type="button" class="btn btn-sm" onclick="exportPriceListCSV()">اکسل (CSV)</button>
+          </div>
+        </div>
+
+        <div class="tier-pills">
+          <button type="button" class="tier-pill active" id="pill-base" onclick="selectPriceTier('base')">قیمت خرید (پایه)</button>
+          <button type="button" class="tier-pill" id="pill-lab" onclick="selectPriceTier('lab')"><span class="tn-lab"></span></button>
+          <button type="button" class="tier-pill" id="pill-photo" onclick="selectPriceTier('photo')"><span class="tn-photo"></span></button>
+          <button type="button" class="tier-pill" id="pill-retail" onclick="selectPriceTier('retail')"><span class="tn-retail"></span></button>
+        </div>
+
+        <p id="editHintText" class="hint" style="margin-bottom:10px;color:var(--warning);"></p>
+
+        <div id="tierResetBar" class="hidden" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-warning btn-sm" onclick="resetTierOverrides()">برگرداندن قیمت‌های دستی این تعرفه به حالت خودکار</button>
+        </div>
+
+        <div id="priceEditBar" class="btn-row" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="addPriceRow()">+ ردیف جدید</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addPriceCol()">+ ستون جدید</button>
+          <span class="hint">نام ستون‌ها را مستقیم در سرجدول تغییر دهید.</span>
+        </div>
+
+        <div id="framesTableSection" class="table-wrapper">
+          <table class="price-table" id="framesGridTable">
+            <thead id="framesHead"></thead>
+            <tbody id="framesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="photosTableSection" class="table-wrapper hidden">
+          <table class="price-table">
+            <thead id="photosHead"></thead>
+            <tbody id="photosTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ۲. ثبت فاکتور و پیش‌فاکتور ==================== -->
+    <section id="page-invoice" class="page-view">
+      <div class="glass-card">
+        <div class="section-title">
+          <h2>ثبت فاکتور و پیش‌فاکتور</h2>
+          <span class="hint">سازگار با ارسال مستقیم به تلگرام</span>
+        </div>
+
+        <div class="tier-pills" id="nfTypePills"></div>
+        <div id="nfCustBox" style="margin-bottom:12px;"></div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div><label>دسته کالا</label><select id="nfCat" onchange="fillItemSelect('nfItem','nfCat',nf.type)"></select></div>
+          <div><label>سایز و قیمت</label><select id="nfItem"></select></div>
+          <div>
+            <label>تعداد</label>
+            <div style="display:flex;gap:6px;">
+              <input type="number" id="nfQty" value="1" min="1" />
+              <button type="button" class="btn btn-primary" onclick="nfAdd()">+ افزودن</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="nfDraft" class="hidden" style="margin-top:12px;">
+          <div class="table-wrapper">
+            <table class="price-table" style="min-width:520px;">
+              <thead><tr><th>شرح کالا / توضیح ردیف</th><th>تعداد</th><th>فی مشتری</th><th>٪تخفیف</th><th>جمع</th><th>حذف</th></tr></thead>
+              <tbody id="nfDraftBody"></tbody>
+            </table>
+          </div>
+
+          <div class="grid-3" style="margin-top:10px;">
+            <div><label>تخفیف کلی (٪)</label><input type="number" id="nfDiscPct" min="0" max="100" placeholder="0" oninput="nfRenderDraft()" /></div>
+            <div><label>تخفیف کلی (تومان)</label><input type="number" id="nfDiscFixed" min="0" placeholder="0" oninput="nfRenderDraft()" /></div>
+            <div><label>توضیحات فاکتور</label><input type="text" id="nfNote" placeholder="اختیاری" /></div>
+          </div>
+
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <strong id="nfTotalText" style="color:var(--accent);font-size:0.94rem;"></strong>
+            <div class="btn-row">
+              <select id="nfStatus" style="width:190px;">
+                <option value="unpaid">بدون پرداخت (بعداً ثبت می‌کنم)</option>
+                <option value="paid">پرداخت کامل (نقد)</option>
+              </select>
+              <button type="button" class="btn btn-warning" onclick="nfSubmit('pre')">صدور پیش‌فاکتور</button>
+              <button type="button" class="btn btn-success" onclick="nfSubmit('inv')">ثبت فاکتور نهایی</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:10px;">
+            <label class="chk"><input type="checkbox" id="nfShowImg" checked /> نمایش عکس فاکتور پس از ثبت</label>
+            <label class="chk"><input type="checkbox" id="nfShowBank" /> نمایش شماره کارت روی فاکتور</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title"><h2>آخرین فاکتورها و پیش‌فاکتورها</h2></div>
+        <div id="nfRecent"></div>
+      </div>
+
+      <div class="glass-card">
+        <details>
+          <summary style="cursor:pointer;font-weight:800;font-size:0.88rem;">سطل بازیافت (<span id="trashCount">۰</span>)</summary>
+          <p class="hint" style="margin:8px 0;">فاکتورهای حذف‌شده برای جلوگیری از پاک شدن اشتباهی اینجا نگه داشته می‌شوند.</p>
+          <div id="trashList"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== ۳. پرونده مشتریان ==================== -->
+    <section id="page-customers" class="page-view">
+      <div class="glass-card">
+        <div class="section-title"><h2>تشکیل پرونده مشتری جدید</h2></div>
+        <p class="hint" style="margin-bottom:10px;">مشتریان تکی پرونده جدا ندارند و از تب فاکتور ثبت می‌شوند. برای همکاران و خریداران عمده پرونده بسازید.</p>
+        <div class="grid-4" style="margin-bottom:10px;">
+          <div><label>نام مشتری / آتلیه *</label><input type="text" id="custShopName" placeholder="نام فروشگاه یا آتلیه" /></div>
+          <div><label>شماره تماس</label><input type="text" id="custPhone" inputmode="tel" placeholder="0912..." /></div>
+          <div>
+            <label>تعرفه</label>
+            <select id="custTier">
+              <option value="photo">تعرفه همکار</option>
+              <option value="lab">تعرفه عمده</option>
+            </select>
+          </div>
+          <div><label>آیدی عددی تلگرام (اختیاری)</label><input type="text" id="custTgId" inputmode="numeric" placeholder="برای ارسال خودکار" /></div>
+        </div>
+        <div style="margin-bottom:10px;"><label>آدرس</label><input type="text" id="custAddress" placeholder="آدرس مشتری" /></div>
+        <button type="button" class="btn btn-primary" onclick="addCustomer()">+ ایجاد پرونده مشتری</button>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <h2>فهرست پرونده مشتریان</h2>
+          <input type="search" id="searchCustInput" placeholder="جستجوی نام یا تلفن..." style="max-width:220px;" oninput="renderCustomers()" />
+        </div>
+        <div id="customersListContainer"></div>
+      </div>
+
+      <div id="archivedCustomers"></div>
+    </section>
+
+    <!-- ==================== ۴. ویزیتوری ==================== -->
+    <section id="page-leads" class="page-view">
+      <div class="glass-card">
+        <div class="section-title"><h2>آمار ویزیتوری (حضوری و تلفنی)</h2></div>
+        <div id="phStats" class="grid-4" style="margin-bottom:8px;"></div>
+        <div id="phRate" class="hint"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title"><h2>افزودن مشتری برای پیگیری</h2></div>
+        <div class="grid-4" style="margin-bottom:10px;">
+          <div><label>نام</label><input type="text" id="phName" placeholder="نام مشتری / آتلیه" /></div>
+          <div><label>تلفن</label><input type="text" id="phPhone" inputmode="tel" placeholder="شماره تماس" /></div>
+          <div>
+            <label>تعرفه</label>
+            <select id="phTier">
+              <option value="photo">تعرفه همکار</option>
+              <option value="lab">تعرفه عمده</option>
+              <option value="retail">تعرفه تکی</option>
+            </select>
+          </div>
+          <div>
+            <label>نوع ارتباط</label>
+            <select id="phKind">
+              <option value="phone">ویزیتوری تلفنی</option>
+              <option value="visit">ویزیتوری حضوری</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="phAddress" placeholder="شهر / آدرس" />
+          <input type="text" id="phNote" placeholder="یادداشت (اختیاری)" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addPhoneLead()">+ افزودن به لیست ویزیتوری</button>
+        <details style="margin-top:12px;">
+          <summary style="cursor:pointer;font-size:0.8rem;font-weight:700;color:var(--accent);">افزودن گروهی شماره‌ها</summary>
+          <textarea id="phBulk" rows="3" placeholder="هر خط: نام و شماره (مثلاً: آتلیه نور 09121234567)" style="margin-top:8px;"></textarea>
+          <button type="button" class="btn btn-success btn-sm" style="margin-top:6px;" onclick="addBulkLeads()">ثبت گروهی</button>
+        </details>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <h2>لیست پیگیری ویزیتوری</h2>
+          <input type="search" id="phSearch" placeholder="جستجو..." style="max-width:210px;" oninput="renderLeads()" />
+        </div>
+        <div id="phKindChips" class="btn-row" style="margin-bottom:8px;"></div>
+        <div id="phChips" class="btn-row" style="margin-bottom:12px;"></div>
+        <div id="phList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ۵. حسابداری و چک‌ها ==================== -->
+    <section id="page-accounting" class="page-view">
+      <div class="glass-card">
+        <div class="section-title"><h2>جستجوی سریع فاکتور</h2></div>
+        <input type="search" id="invSearchInput" placeholder="شماره فاکتور (مثلاً ۱۰۰۱) یا نام مشتری..." oninput="renderInvoiceSearch(true)" />
+        <div id="invSearchResults" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <h2>داشبورد مالی و سود یادورا</h2>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openAccountingReport('full')">گزارش کامل</button>
+            <button type="button" class="btn btn-sm" onclick="openAccountingReport('workshop')">حساب کارگاه</button>
+            <button type="button" class="btn btn-sm" onclick="openAccountingReport('shops')">تفکیک مشتریان</button>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div class="stat-box"><div class="label">جمع کل فروش</div><div class="val num" id="statTotalSales" style="color:var(--accent)">۰ تومان</div></div>
+          <div class="stat-box"><div class="label">طلب از مشتریان</div><div class="val num" id="statUnpaidCustomer" style="color:var(--danger)">۰ تومان</div></div>
+          <div class="stat-box"><div class="label">جمع قیمت پایه (کارگاه)</div><div class="val num" id="statWorkshopTotal">۰ تومان</div></div>
+          <div class="stat-box"><div class="label">سود خالص</div><div class="val num" id="statNetProfit" style="color:var(--success)">۰ تومان</div></div>
+        </div>
+
+        <div class="section-title"><h2>تسویه حساب کارگاه / تأمین‌کننده</h2></div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="stat-box"><div class="label">کل بدهی پایه</div><div class="val num" id="statWorkshopDebt">۰ تومان</div></div>
+          <div class="stat-box"><div class="label">پرداخت‌شده</div><div class="val num" id="statWorkshopPaid" style="color:var(--success)">۰ تومان</div></div>
+          <div class="stat-box"><div class="label">مانده بدهی</div><div class="val num" id="statWorkshopRemain" style="color:var(--warning)">۰ تومان</div></div>
+        </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <input type="number" id="workshopPayAmount" placeholder="مبلغ پرداختی (تومان)" style="max-width:210px;" />
+          <input type="text" id="workshopPayNote" placeholder="توضیحات پرداخت" style="max-width:250px;" />
+          <button type="button" class="btn btn-success btn-sm" onclick="addWorkshopPayment()">+ ثبت پرداخت</button>
+        </div>
+        <div id="workshopPaymentsHistory"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title"><h2>تفکیک فروش، سود و بدهی هر مشتری</h2></div>
+        <div class="table-wrapper">
+          <table class="price-table">
+            <thead>
+              <tr><th>نام مشتری</th><th>فاکتور</th><th>جمع فروش</th><th>قیمت پایه</th><th>سود خالص</th><th>بدهی</th><th>صورت‌حساب</th></tr>
+            </thead>
+            <tbody id="accountingCustomerBreakdown"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <h2>همه فاکتورها</h2>
+          <select id="allInvFilter" style="width:165px;" onchange="renderAllInvoices()">
+            <option value="all">همه فاکتورها</option>
+            <option value="unpaid">فقط تسویه نشده‌ها</option>
+            <option value="paid">فقط تسویه شده‌ها</option>
+          </select>
+        </div>
+        <div id="allInvoicesList"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title"><h2>مدیریت چک‌ها</h2></div>
+        <div id="chqStats" class="grid-4" style="margin-bottom:10px;"></div>
+        <div id="chqChips" class="btn-row" style="margin-bottom:10px;"></div>
+        <div id="chqList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ۶. تنظیمات و همگام‌سازی مینی‌اپ ==================== -->
+    <section id="page-settings" class="page-view">
+      <div class="glass-card" style="border-color:rgba(var(--g0),0.45);">
+        <div class="section-title">
+          <h2>همگام‌سازی JSON با مینی‌اپ مشتری و بات تلگرام</h2>
+        </div>
+        <p class="hint" style="margin-bottom:12px;">
+          فایل <strong>catalog.json</strong> فقط قیمت فروش و مدل‌های فریم را دارد (بدون قیمت خرید و اطلاعات مشتریان) و برای آپلود در گیت‌هاب امن است.
+          فایل <strong>yadora_data.json</strong> پشتیبان کامل داشبورد شماست و با <code>bot.py</code> یکپارچه است.
+        </p>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button type="button" class="btn btn-primary" onclick="downloadPublicCatalog()">خروجی امن catalog.json (برای گیت‌هاب)</button>
+          <button type="button" class="btn btn-success" onclick="downloadBackupFile()">دانلود پشتیبان کامل yadora_data.json</button>
+        </div>
+        <div>
+          <label>بازیابی فایل پشتیبان (Restore JSON از بات یا نسخه قبلی)</label>
+          <input type="file" id="restoreFileInput" accept=".json" onchange="restoreBackupFile(event)" />
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title"><h2>مدیریت مدل‌ها و رنگ‌های فریم قاب (نمایش در مینی‌اپ مشتری)</h2></div>
+        <div class="grid-4" style="margin-bottom:10px;">
+          <input type="text" id="fmCode" placeholder="کد مدل (مثلاً Y-106)" />
+          <input type="text" id="fmName" placeholder="نام مدل (مثلاً نقره‌ای مات)" />
+          <input type="text" id="fmWidth" placeholder="عرض (مثلاً ۲ و ۳ سانتی)" />
+          <input type="text" id="fmImage" placeholder="مسیر عکس (مثلاً frames/y106.jpg)" />
+        </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <label style="margin:0;">رنگ پیش‌نمایش:</label>
+            <input type="color" id="fmSwatch" value="#c8a165" style="width:48px;min-height:38px;padding:2px;" />
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addFrameModel()">+ افزودن مدل فریم</button>
+        </div>
+        <div id="frameModelsAdminList"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title"><h2>ظاهر برنامه و پالت رنگی</h2></div>
+        <div class="seg" id="modeSeg"></div>
+        <div class="pal-grid" id="palGrid"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title"><h2>مشخصات سربرگ، لوگو و اطلاعات پرداخت یادورا</h2></div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div><label>نام برند</label><input type="text" id="setBrandTitle" /></div>
+          <div><label>شعار برند</label><input type="text" id="setBrandSlogan" /></div>
+          <div><label>زیرعنوان</label><input type="text" id="setBrandSub" /></div>
+          <div><label>شماره تماس</label><input type="text" id="setBrandPhone" placeholder="09..." /></div>
+          <div><label>آدرس کارگاه / دفتر</label><input type="text" id="setBrandAddress" /></div>
+          <div><label>متن پایین فاکتور</label><input type="text" id="setInvoiceFooter" /></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div><label>شماره کارت</label><input type="text" id="setBankCard" inputmode="numeric" /></div>
+          <div><label>صاحب حساب</label><input type="text" id="setBankHolder" /></div>
+          <div><label>شماره حساب</label><input type="text" id="setBankAccount" inputmode="numeric" /></div>
+          <div><label>شماره شبا</label><input type="text" id="setBankSheba" /></div>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="logo-preview-box" id="logoPrev"></div>
+            <div>
+              <label>لوگو یادورا</label>
+              <input type="file" accept="image/*" onchange="handleAssetUpload(event,'brandLogo')" />
+              <button type="button" class="btn btn-sm" style="margin-top:5px;" onclick="resetDefaultLogo()">بازگشت به لوگوی اصلی یادورا</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="logo-preview-box" id="stampPrev"></div>
+            <div>
+              <label>مهر دیجیتال (PNG)</label>
+              <input type="file" accept="image/*" onchange="handleAssetUpload(event,'stampImg')" />
+              <button type="button" class="btn btn-danger btn-sm" style="margin-top:5px;" onclick="removeAsset('stampImg')">حذف مهر</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="logo-preview-box" id="signPrev"></div>
+            <div>
+              <label>امضای دیجیتال (PNG)</label>
+              <input type="file" accept="image/*" onchange="handleAssetUpload(event,'signImg')" />
+              <button type="button" class="btn btn-danger btn-sm" style="margin-top:5px;" onclick="removeAsset('signImg')">حذف امضا</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:12px;">
+          <label class="chk"><input type="checkbox" id="setShowStampSign" /> نمایش مهر و امضا روی فاکتور</label>
+          <label class="chk"><input type="checkbox" id="setShowBankDefault" /> نمایش پیش‌فرض شماره کارت روی فاکتور</label>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div><label>نام تعرفه ۱ (عمده)</label><input type="text" id="tnLab" /></div>
+          <div><label>نام تعرفه ۲ (همکار)</label><input type="text" id="tnPhoto" /></div>
+          <div><label>نام تعرفه ۳ (تکی)</label><input type="text" id="tnRetail" /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div><label>عنوان لیست ۱ (قاب)</label><input type="text" id="lblA" /></div>
+          <div><label>عنوان لیست ۲ (چاپ)</label><input type="text" id="lblB" /></div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="saveBrandAndSettings()">ذخیره کل تنظیمات یادورا</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <div class="modal-overlay" id="customerModal">
+    <div class="modal-box">
+      <div class="section-title">
+        <h2 id="modalCustTitle">پرونده مشتری</h2>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('customerModal')">بستن</button>
+      </div>
+      <div id="modalCustDetails" class="hint" style="margin-bottom:10px;"></div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-sm" onclick="toggleCustEdit()">ویرایش مشخصات</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="nfGoCustomer(activeCustomerId)">ثبت فاکتور جدید</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="exportCustPriceList('frames')">عکس لیست <span class="lbl-a"></span></button>
+        <button type="button" class="btn btn-success btn-sm" onclick="exportCustPriceList('photos')">عکس لیست <span class="lbl-b"></span></button>
+      </div>
+
+      <div id="custEditBox" class="glass-card hidden" style="padding:12px;">
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input type="text" id="ceName" placeholder="نام مشتری *" />
+          <input type="text" id="cePhone" placeholder="تلفن" />
+          <select id="ceTier"><option value="photo">تعرفه همکار</option><option value="lab">تعرفه عمده</option></select>
+          <input type="text" id="ceTgId" inputmode="numeric" placeholder="آیدی عددی تلگرام" />
+        </div>
+        <input type="text" id="ceAddress" placeholder="آدرس" style="margin-bottom:8px;" />
+        <div class="btn-row">
+          <button type="button" class="btn btn-success btn-sm" onclick="saveEditCustomer()">ذخیره</button>
+          <button type="button" class="btn btn-sm" onclick="toggleCustEdit(false)">انصراف</button>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:10px;">
+        <h2>اسناد این مشتری</h2>
+        <select id="custInvoiceFilter" style="width:155px;" onchange="renderCustomerInvoices()">
+          <option value="all">همه فاکتورها</option>
+          <option value="unpaid">تسویه نشده‌ها</option>
+          <option value="paid">تسویه شده‌ها</option>
+        </select>
+      </div>
+      <div id="modalCustInvoicesList"></div>
+      <div id="modalCustProformas" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay top" id="payModal">
+    <div class="modal-box">
+      <div class="section-title">
+        <h2 id="payTitle">پرداخت‌ها و چک‌ها</h2>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closePay()">بستن</button>
+      </div>
+      <div id="payBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay top" id="docEditModal">
+    <div class="modal-box">
+      <div class="section-title">
+        <h2 id="docEditTitle">ویرایش سند</h2>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('docEditModal')">بستن</button>
+      </div>
+      <div id="docEditBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay top" id="leadModal">
+    <div class="modal-box">
+      <div class="section-title">
+        <h2 id="leadModalTitle">ثبت نتیجه ویزیت / تماس</h2>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('leadModal')">بستن</button>
+      </div>
+      <div id="leadModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay top" id="imgPreviewModal">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="section-title no-print">
+        <h2 id="imgPreviewTitle">پیش‌نمایش سند</h2>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closeImagePreview()">بستن</button>
+      </div>
+      <div class="btn-row no-print" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-success btn-sm" onclick="saveCurrentImage()">ذخیره تصویر (PNG)</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="shareCurrentImage()">اشتراک‌گذاری فایل</button>
+        <button type="button" class="btn btn-sm" onclick="printCurrentImage()">چاپ</button>
+      </div>
+      <div class="img-preview-wrap"><img id="imgPreviewImg" alt="پیش‌نمایش سند" /></div>
+    </div>
+  </div>
+
+  <div id="printReportArea" dir="rtl"></div>
+  <div id="exportStage"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="منوی داشبورد یادورا">
+    <button type="button" class="nav-item active" data-page="prices" onclick="openPage('prices')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4V3h6v1"/><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>
+      <span>قیمت‌ها</span>
+    </button>
+    <button type="button" class="nav-item" data-page="invoice" onclick="openPage('invoice')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+      <span>فاکتور</span>
+    </button>
+    <button type="button" class="nav-item" data-page="customers" onclick="openPage('customers')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>مشتریان</span>
+    </button>
+    <button type="button" class="nav-item" data-page="leads" onclick="openPage('leads')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span>ویزیتوری</span>
+      <span id="phNavBadge" class="nav-badge num">۰</span>
+    </button>
+    <button type="button" class="nav-item" data-page="accounting" onclick="openPage('accounting')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M3 11h18M16 15.5h2M7 7l9-3.5V7"/></svg>
+      <span>حسابداری</span>
+    </button>
+    <button type="button" class="nav-item" data-page="settings" onclick="openPage('settings')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>تنظیمات</span>
+    </button>
+  </nav>
+
+  <script>
+    'use strict';
+
+    const DEFAULT_LOGO = 'data:image/jpeg;base64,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';
+    const STORAGE_KEY = 'yadora_admin_v1';
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const haptic = (kind = 'light') => {
+      try {
+        if (!tg || !tg.HapticFeedback) return;
+        if (kind === 'error' || kind === 'success') tg.HapticFeedback.notificationOccurred(kind);
+        else tg.HapticFeedback.impactOccurred(kind);
+      } catch (_) {}
+    };
+
+    const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+    const DAY = 86400000;
+    const $id = (id) => document.getElementById(id);
+    const fa = (x) => String(x == null ? '' : x).replace(/\d/g, d => FA_DIGITS[d]);
+    const enDigits = (s) => String(s == null ? '' : s)
+      .replace(/[۰-۹]/g, d => String(FA_DIGITS.indexOf(d)))
+      .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    const numIn = (v) => Number(enDigits(v).replace(/[,٬\s]/g, '')) || 0;
+    const money = (n) => fa(String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+    const esc = (s) => String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const fmtSize = (sz) => {
+      const t = enDigits(sz).trim();
+      const m = t.match(/^(\d+(?:\.\d+)?)\s*[*xX×]\s*(\d+(?:\.\d+)?)$/);
+      return m ? `\u200E${fa(m[1])}×${fa(m[2])}\u200E` : esc(fa(sz));
+    };
+    const ttl = (t) => esc(t).replace(/(\d+)\*(\d+)/g, '\u200E$1×$2\u200E');
+    const fmtDate = (ts) => {
+      try { return new Date(ts).toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' }); }
+      catch (_) { return ''; }
+    };
+    const fmtTime = (ts) => {
+      try { return new Date(ts).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }); }
+      catch (_) { return ''; }
+    };
+    const dayStart = (ts) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); };
+
+    let toastTimer = null;
+    function toast(msg, ms = 2400) {
+      const t = $id('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+    }
+    function hideToast() { clearTimeout(toastTimer); $id('toast').classList.remove('show'); }
+
+    function numToFaWords(n) {
+      n = Math.floor(Math.abs(Number(n) || 0));
+      if (n === 0) return 'صفر';
+      const ones = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه', 'ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
+      const tens = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
+      const hund = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
+      const scales = ['', 'هزار', 'میلیون', 'میلیارد', 'تریلیون'];
+      const three = (x) => {
+        const p = [], h = Math.floor(x / 100), r = x % 100;
+        if (h) p.push(hund[h]);
+        if (r) {
+          if (r < 20) p.push(ones[r]);
+          else { p.push(tens[Math.floor(r / 10)]); if (r % 10) p.push(ones[r % 10]); }
+        }
+        return p.join(' و ');
+      };
+      const groups = [];
+      let i = 0;
+      while (n > 0 && i < scales.length) {
+        const g = n % 1000;
+        if (g) groups.unshift(three(g) + (scales[i] ? ' ' + scales[i] : ''));
+        n = Math.floor(n / 1000);
+        i++;
+      }
+      return groups.join(' و ');
+    }
+
+    // ===== تقویم شمسی =====
+    const JM = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    const dv = (a, b) => Math.trunc(a / b);
+    function g2j(gy, gm, gd) {
+      const g = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      let jy = gy <= 1600 ? 0 : 979;
+      gy -= gy <= 1600 ? 621 : 1600;
+      const gy2 = gm > 2 ? gy + 1 : gy;
+      let days = 365 * gy + dv(gy2 + 3, 4) - dv(gy2 + 99, 100) + dv(gy2 + 399, 400) - 80 + gd + g[gm - 1];
+      jy += 33 * dv(days, 12053); days %= 12053;
+      jy += 4 * dv(days, 1461); days %= 1461;
+      if (days > 365) { jy += dv(days - 1, 365); days = (days - 1) % 365; }
+      return [jy, days < 186 ? 1 + dv(days, 31) : 7 + dv(days - 186, 30), 1 + (days < 186 ? days % 31 : (days - 186) % 30)];
+    }
+    function j2g(jy, jm, jd) {
+      let gy = jy <= 979 ? 621 : 1600;
+      jy -= jy <= 979 ? 0 : 979;
+      let days = 365 * jy + dv(jy, 33) * 8 + dv((jy % 33) + 3, 4) + 78 + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+      gy += 400 * dv(days, 146097); days %= 146097;
+      if (days > 36524) { gy += 100 * dv(--days, 36524); days %= 36524; if (days >= 365) days++; }
+      gy += 4 * dv(days, 1461); days %= 1461;
+      if (days > 365) { gy += dv(days - 1, 365); days = (days - 1) % 365; }
+      let gd = days + 1;
+      const sa = [0, 31, (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 0;
+      for (gm = 0; gm < 13 && gd > sa[gm]; gm++) gd -= sa[gm];
+      return [gy, gm, gd];
+    }
+    function jDateHTML(id, ts) {
+      const d = new Date(ts || Date.now());
+      const [jy, jm, jd] = g2j(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      const now = new Date();
+      const cy = g2j(now.getFullYear(), now.getMonth() + 1, now.getDate())[0];
+      let ds = '', ms = '', ys = '';
+      for (let x = 1; x <= 31; x++) ds += `<option value="${x}" ${x === jd ? 'selected' : ''}>${fa(x)}</option>`;
+      JM.forEach((n, i) => { ms += `<option value="${i + 1}" ${i + 1 === jm ? 'selected' : ''}>${n}</option>`; });
+      for (let y = Math.min(cy - 2, jy); y <= Math.max(cy + 4, jy); y++) ys += `<option value="${y}" ${y === jy ? 'selected' : ''}>${fa(y)}</option>`;
+      return `<div style="display:flex;gap:6px;"><select id="${id}_d">${ds}</select><select id="${id}_m">${ms}</select><select id="${id}_y">${ys}</select></div>`;
+    }
+    function jDateVal(id) {
+      const g = (k) => +$id(id + '_' + k).value;
+      const m = g('m');
+      const [gy, gm, gd] = j2g(g('y'), m, Math.min(g('d'), m <= 6 ? 31 : m <= 11 ? 30 : 29));
+      return new Date(gy, gm - 1, gd).getTime();
+    }
+
+    // ===== Constants =====
+    const PALETTES = {
+      gold:     { n: 'طلایی یادورا', c: '#c8a165', l: '#9a743b', g: ['193,152,92', '122,90,44'],  bg: '#0d0d10' },
+      platinum: { n: 'پلاتینیوم',    c: '#b8bcc4', l: '#3f4651', g: ['184,188,196', '90,98,110'], bg: '#0f1114' },
+      emerald:  { n: 'زمرد تیره',    c: '#5fb59a', l: '#1f7a60', g: ['95,181,154', '40,110,90'],  bg: '#0a1210' },
+      burgundy: { n: 'عنابی',        c: '#c9857f', l: '#9b3d3d', g: ['201,133,127', '110,50,50'], bg: '#150d0e' }
+    };
+    const SHIP = { pickup: 'تحویل حضوری', courier: 'پیک (درون‌شهری)', post: 'پست', tipax: 'تیپاکس / باربری', other: 'سایر' };
+    const shipNeedsAddr = (m) => ['post', 'courier', 'tipax'].includes(m);
+    const PAY_M = { cash: 'نقد', card: 'کارت به کارت / کارتخوان', transfer: 'واریز بانکی', cheque: 'چک' };
+    const CHQ_ST = {
+      pending: { t: 'نزد من (وصول نشده)', c: '#d8af6c' },
+      cleared: { t: 'وصول شد', c: '#5fb584' },
+      bounced: { t: 'برگشت خورد', c: '#d46d60' },
+      passed:  { t: 'خرج شد (واگذار شد)', c: '#94a3b8' }
+    };
+    const PH_ST = {
+      new: { t: 'جدید', c: '#94a3b8' },
+      no_answer: { t: 'جواب نداد', c: '#d8af6c', fu: 1 },
+      callback: { t: 'بعداً تماس بگیرم', c: '#d8af6c', fu: 3 },
+      pricelist: { t: 'لیست قیمت فرستادم', c: '#c8a165', fu: 3 },
+      meeting: { t: 'ملاقات حضوری انجام شد', c: '#c8a165', fu: 3 },
+      interested: { t: 'علاقه‌مند / در حال بررسی', c: '#5fb584', fu: 2 },
+      not_interested: { t: 'تمایل به همکاری ندارد', c: '#d46d60', closed: 1 },
+      customer: { t: 'مشتری شد', c: '#5fb584', closed: 1 }
+    };
+
+    function getDefaultData() {
+      return {
+        theme: 'dark',
+        palette: 'gold',
+        brandTitle: 'یادورا',
+        brandEn: 'YADORA',
+        brandSlogan: 'هر خاطره، یک یادگار',
+        brandSub: 'تولیدی قاب عکس و چاپ عکس در تنوع سایز و مدل',
+        brandPhone: '',
+        brandAddress: '',
+        brandLogo: '',
+        stampImg: '',
+        signImg: '',
+        showStampSign: true,
+        showBankDefault: false,
+        bankCard: '',
+        bankAccount: '',
+        bankSheba: '',
+        bankHolder: '',
+        invoiceFooter: 'یادورا (YADORA) — هر خاطره، یک یادگار | از خرید شما سپاسگزاریم',
+        margins: { lab: 10, photo: 20, retail: 40, roundMode: 1000 },
+        tierNames: { lab: 'تعرفه عمده', photo: 'تعرفه همکار', retail: 'تعرفه تکی' },
+        listNames: { A: 'انواع قاب عکس', B: 'چاپ عکس و شاسی' },
+        frameModels: [
+          { code: 'Y-101', name: 'مشکی مات کلاسیک', width: 'همه پهناها', swatch: '#1c1c1e', image: '' },
+          { code: 'Y-102', name: 'سفید صدفی', width: 'همه پهناها', swatch: '#f5f3ee', image: '' },
+          { code: 'Y-103', name: 'طلایی یادورا', width: '۳ و ۵ سانتی', swatch: '#b89050', image: '' },
+          { code: 'Y-104', name: 'طرح چوب گردویی', width: '۲ و ۳ سانتی', swatch: '#6f4e37', image: '' },
+          { code: 'Y-105', name: 'طرح چوب راش روشن', width: '۲ و ۳ سانتی', swatch: '#c8a27a', image: '' }
+        ],
+        frameCols: [
+          { sk: 's1', pk: 'p1', name: 'قاب پروفیل ۲ سانتی' },
+          { sk: 's2', pk: 'p2', name: 'قاب پروفیل ۳ سانتی' },
+          { sk: 's3', pk: 'p3', name: 'قاب پروفیل ۵ سانتی' }
+        ],
+        frameRows23: [
+          { s1: '16*21', p1: 80000, s2: '20*30', p2: 135000, s3: '40*60', p3: 350000 },
+          { s1: '20*30', p1: 102000, s2: '30*40', p2: 202000, s3: '50*70', p3: 455000 },
+          { s1: '30*40', p1: 152000, s2: '50*70', p2: 372000, s3: '70*100', p3: 700000 },
+          { s1: '40*60', p1: 245000 }
+        ],
+        photoCols: [
+          { k: 'matte', name: 'چاپ مات ضدآب' },
+          { k: 'silk', name: 'چاپ سیلک' },
+          { k: 'shasi', name: 'شاسی MDF' }
+        ],
+        photoRows: [
+          { size: '13*18', matte: 24000, silk: 0, shasi: 0 },
+          { size: '16*21', matte: 33000, silk: 38000, shasi: 0 },
+          { size: '20*30', matte: 53000, silk: 60000, shasi: 80000 },
+          { size: '30*40', matte: 95000, silk: 106000, shasi: 128000 },
+          { size: '40*60', matte: 0, silk: 0, shasi: 210000 }
+        ],
+        customers: [
+          { id: 1, name: 'فروش تکی', phone: '', address: '', tier: 'retail', isRetail: true, invoices: [], proformas: [] }
+        ],
+        workshopPayments: [],
+        leads: [],
+        trash: [],
+        invoiceCounter: 1001,
+        proformaCounter: 1,
+        receiptCounter: 1
+      };
+    }
+
+    let appData = getDefaultData();
+    let currentPriceCategory = 'frames';
+    let currentTierView = 'base';
+    let activeCustomerId = null;
+    let nf = { type: 'photo', custId: null, items: [], preTgUid: '', preBuyerName: '' };
+    let pm = null;
+    let de = null;
+    let leadModalState = null;
+    let phFilter = 'all', phKindF = 'all', chqFilter = 'all';
+    let openInvoiceIds = new Set();
+    let currentImage = null;
+    let rpt = null;
+
+    // ===== Data Load/Save/Normalize =====
+    function retailBucket() {
+      let b = appData.customers.find(c => c.isRetail);
+      if (!b) {
+        b = { id: 1, name: 'فروش تکی', phone: '', address: '', tier: 'retail', isRetail: true, invoices: [], proformas: [] };
+        appData.customers.push(b);
+      }
+      b.invoices = b.invoices || [];
+      b.proformas = b.proformas || [];
+      return b;
+    }
+
+    function shownCust(doc, cust) {
+      if (!cust || !cust.isRetail) return cust;
+      return Object.assign({}, cust, {
+        name: (doc && doc.buyerName) || 'مشتری تکی',
+        phone: (doc && doc.buyerPhone) || '',
+        address: (doc && doc.buyerAddress) || ''
+      });
+    }
+
+    function normalizeData() {
+      const def = getDefaultData();
+      appData.margins = Object.assign({}, def.margins, appData.margins || {});
+      appData.tierNames = Object.assign({}, def.tierNames, appData.tierNames || {});
+      appData.listNames = Object.assign({}, def.listNames, appData.listNames || {});
+      if (!PALETTES[appData.palette]) appData.palette = 'gold';
+      if (!Array.isArray(appData.frameCols) || !appData.frameCols.length) appData.frameCols = def.frameCols;
+      if (!Array.isArray(appData.photoCols) || !appData.photoCols.length) appData.photoCols = def.photoCols;
+      if (!Array.isArray(appData.frameRows23)) appData.frameRows23 = def.frameRows23;
+      if (!Array.isArray(appData.photoRows)) appData.photoRows = def.photoRows;
+      if (!Array.isArray(appData.frameModels) || !appData.frameModels.length) appData.frameModels = def.frameModels;
+      if (!Array.isArray(appData.customers)) appData.customers = [];
+      if (!Array.isArray(appData.workshopPayments)) appData.workshopPayments = [];
+      if (!Array.isArray(appData.leads)) appData.leads = [];
+      if (!Array.isArray(appData.trash)) appData.trash = [];
+
+      appData.customers.forEach(c => {
+        c.invoices = Array.isArray(c.invoices) ? c.invoices : [];
+        c.proformas = Array.isArray(c.proformas) ? c.proformas : [];
+        c.invoices.forEach(inv => {
+          if (!Array.isArray(inv.payments)) {
+            inv.payments = inv.status === 'paid' ? [{ id: inv.id, method: 'cash', amount: inv.totalSell || 0, ts: inv.id, ref: '', note: '' }] : [];
+          }
+          syncDocStatus(inv);
+        });
+      });
+      retailBucket();
+
+      let maxInv = Math.max(1000, (Number(appData.invoiceCounter) || 1001) - 1);
+      let maxPro = Math.max(0, (Number(appData.proformaCounter) || 1) - 1);
+      appData.customers.forEach(c => {
+        c.invoices.forEach(i => { if (Number(i.no) > maxInv) maxInv = Number(i.no); });
+        c.proformas.forEach(p => { if (Number(p.no) > maxPro) maxPro = Number(p.no); });
+      });
+      appData.invoiceCounter = maxInv + 1;
+      appData.proformaCounter = maxPro + 1;
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('visitor_pro_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            appData = Object.assign(getDefaultData(), parsed);
+            // پاکسازی خودکار نام قدیمی در صورت بازیابی از حافظه قبلی
+            if (!appData.brandTitle || /بازار\s*گرد|bazaargard/i.test(appData.brandTitle)) appData.brandTitle = 'یادورا';
+            if (!appData.brandEn) appData.brandEn = 'YADORA';
+            if (!appData.brandSlogan) appData.brandSlogan = 'هر خاطره، یک یادگار';
+          }
+        }
+      } catch (_) {}
+      normalizeData();
+      applyTheme();
+      syncAllUI();
+
+      // پشتیبانی از باز کردن سریع فاکتور از پی‌وی مشتری در تلگرام (?uid=...&name=...)
+      const params = new URLSearchParams(window.location.search);
+      const preUid = enDigits(params.get('uid') || '').replace(/\D/g, '');
+      const preName = (params.get('name') || '').trim().slice(0, 80);
+      if (preUid) {
+        const existing = appData.customers.find(c => !c.isRetail && !c.archived && String(c.tgUserId || '') === preUid);
+        if (existing) {
+          nf = { type: existing.tier, custId: existing.id, items: [], preTgUid: preUid, preBuyerName: existing.name };
+        } else {
+          nf = { type: 'retail', custId: null, items: [], preTgUid: preUid, preBuyerName: preName };
+        }
+        openPage('invoice');
+      }
+    }
+
+    function saveData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (_) {}
+    }
+
+    // ===== Theme & Labels =====
+    function applyTheme() {
+      const dark = appData.theme !== 'light';
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      const pal = PALETTES[appData.palette] || PALETTES.gold;
+      const st = document.documentElement.style;
+      st.setProperty('--g0', pal.g[0]);
+      st.setProperty('--g1', pal.g[1]);
+      st.setProperty('--accent', dark ? pal.c : pal.l);
+      st.setProperty('--accent-soft', `rgba(${pal.g[0]}, ${dark ? 0.15 : 0.12})`);
+      st.setProperty('--on-accent', dark ? '#0e0e11' : '#ffffff');
+      st.setProperty('--bg-main', dark ? pal.bg : '#f5f0e5');
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = dark ? pal.bg : '#f5f0e5';
+      renderThemeSettings();
+    }
+
+    function toggleTheme() {
+      haptic('light');
+      appData.theme = appData.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveData();
+    }
+    function setMode(m) { appData.theme = m; applyTheme(); saveData(); }
+    function setPalette(k) { appData.palette = k; applyTheme(); saveData(); }
+
+    function renderThemeSettings() {
+      const ms = $id('modeSeg'), pg = $id('palGrid');
+      if (ms) {
+        ms.innerHTML = [['dark', 'تم تیره'], ['light', 'تم روشن']]
+          .map(([k, t]) => `<button type="button" class="seg-btn ${appData.theme === k ? 'on' : ''}" onclick="setMode('${k}')">${t}</button>`).join('');
+      }
+      if (pg) {
+        pg.innerHTML = Object.keys(PALETTES).map(k => {
+          const p = PALETTES[k];
+          return `<button type="button" class="pal-btn ${appData.palette === k ? 'on' : ''}" onclick="setPalette('${k}')"><span class="pal-dot" style="background:linear-gradient(135deg,${p.c},rgb(${p.g[1]}))"></span>${p.n}</button>`;
+        }).join('');
+      }
+    }
+
+    function applyLabels() {
+      const tn = appData.tierNames, ln = appData.listNames;
+      ['lab', 'photo', 'retail'].forEach(k => {
+        document.querySelectorAll('.tn-' + k).forEach(el => { el.textContent = tn[k]; });
+        document.querySelectorAll(`option[value="${k}"]`).forEach(op => { op.textContent = tn[k]; });
+      });
+      document.querySelectorAll('.lbl-a').forEach(el => { el.textContent = ln.A; });
+      document.querySelectorAll('.lbl-b').forEach(el => { el.textContent = ln.B; });
+    }
+
+    function getLogoSrc() {
+      const l = String(appData.brandLogo || '');
+      return /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(l) ? l : DEFAULT_LOGO;
+    }
+
+    function syncAllUI() {
+      applyLabels();
+      $id('topBrandName').textContent = appData.brandTitle || 'یادورا';
+      $id('topBrandSub').textContent = appData.brandSub || 'داشبورد مدیریت تولیدی قاب عکس و چاپ عکس';
+      $id('topLogo').src = getLogoSrc();
+
+      $id('marginLab').value = appData.margins.lab;
+      $id('marginPhoto').value = appData.margins.photo;
+      $id('marginRetail').value = appData.margins.retail;
+      $id('roundMode').value = appData.margins.roundMode;
+
+      $id('setBrandTitle').value = appData.brandTitle || 'یادورا';
+      $id('setBrandSlogan').value = appData.brandSlogan || 'هر خاطره، یک یادگار';
+      $id('setBrandSub').value = appData.brandSub || '';
+      $id('setBrandPhone').value = appData.brandPhone || '';
+      $id('setBrandAddress').value = appData.brandAddress || '';
+      $id('setInvoiceFooter').value = appData.invoiceFooter || '';
+      $id('setBankCard').value = appData.bankCard || '';
+      $id('setBankHolder').value = appData.bankHolder || '';
+      $id('setBankAccount').value = appData.bankAccount || '';
+      $id('setBankSheba').value = appData.bankSheba || '';
+      $id('setShowStampSign').checked = !!appData.showStampSign;
+      $id('setShowBankDefault').checked = !!appData.showBankDefault;
+      $id('nfShowBank').checked = !!appData.showBankDefault;
+
+      $id('tnLab').value = appData.tierNames.lab;
+      $id('tnPhoto').value = appData.tierNames.photo;
+      $id('tnRetail').value = appData.tierNames.retail;
+      $id('lblA').value = appData.listNames.A;
+      $id('lblB').value = appData.listNames.B;
+
+      updateAssetPreviews();
+      renderFrameModelsAdmin();
+      selectPriceTier(currentTierView);
+      nfInit();
+      renderCustomers();
+      renderLeads();
+      renderAccounting();
+    }
+
+    function openPage(pageId) {
+      haptic('light');
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+      const target = $id('page-' + pageId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === pageId));
+      if (pageId === 'invoice') nfInit();
+      if (pageId === 'customers') renderCustomers();
+      if (pageId === 'leads') renderLeads();
+      if (pageId === 'accounting') renderAccounting();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeModal(id) { $id(id).classList.remove('active'); }
+
+    // ===== Price Engine =====
+    function calculateTierPrice(basePrice, tier) {
+      const base = Number(basePrice) || 0;
+      if (tier === 'base' || base <= 0) return Math.round(base);
+      const pct = Number(appData.margins[tier]) || 0;
+      const raw = base * (1 + pct / 100);
+      const r = Number(appData.margins.roundMode) || 1;
+      return r > 1 ? Math.round(raw / r) * r : Math.round(raw);
+    }
+    function hasOverride(row, key, tier) {
+      return tier !== 'base' && !!(row.o && row.o[tier] && Number(row.o[tier][key]) > 0);
+    }
+    function effPrice(row, key, tier) {
+      return hasOverride(row, key, tier) ? Number(row.o[tier][key]) : calculateTierPrice(row[key], tier);
+    }
+    function clearOverridesForKey(row, key) {
+      if (!row.o) return;
+      Object.keys(row.o).forEach(t => {
+        if (row.o[t]) {
+          delete row.o[t][key];
+          if (!Object.keys(row.o[t]).length) delete row.o[t];
+        }
+      });
+      if (!Object.keys(row.o).length) delete row.o;
+    }
+
+    function saveSettingsAndRecalc() {
+      appData.margins.lab = Number($id('marginLab').value) || 0;
+      appData.margins.photo = Number($id('marginPhoto').value) || 0;
+      appData.margins.retail = Number($id('marginRetail').value) || 0;
+      appData.margins.roundMode = Number($id('roundMode').value) || 1000;
+      saveData();
+      renderPriceTables();
+      toast('ضرایب سود ذخیره و محاسبه شد');
+    }
+
+    function applyGlobalPercentChange() {
+      const pct = parseFloat(enDigits($id('globalPercentInput').value));
+      if (isNaN(pct) || pct === 0 || pct < -99) { toast('درصد معتبر وارد کنید (مثلاً 10 یا -5)'); return; }
+      if (!confirm(`آیا ${pct}% تغییر روی تمام قیمت‌های پایه اعمال شود؟`)) return;
+      const r = Number(appData.margins.roundMode) || 1;
+      const adj = (v) => {
+        if (!v || v <= 0) return 0;
+        const u = v * (1 + pct / 100);
+        return r > 1 ? Math.round(u / r) * r : Math.round(u);
+      };
+      appData.frameRows23.forEach(row => { delete row.o; appData.frameCols.forEach(c => { row[c.pk] = adj(row[c.pk]); }); });
+      appData.photoRows.forEach(row => { delete row.o; appData.photoCols.forEach(c => { row[c.k] = adj(row[c.k]); }); });
+      $id('globalPercentInput').value = '';
+      saveData();
+      renderPriceTables();
+      toast('تغییر سراسری اعمال شد');
+    }
+
+    function resetFactoryPrices() {
+      if (!confirm('جداول قیمت به نمونه پیش‌فرض یادورا برگردد؟')) return;
+      const def = getDefaultData();
+      appData.frameCols = def.frameCols;
+      appData.frameRows23 = def.frameRows23;
+      appData.photoCols = def.photoCols;
+      appData.photoRows = def.photoRows;
+      saveData();
+      renderPriceTables();
+      toast('جداول قیمت بازنشانی شد');
+    }
+
+    function switchPriceCategory(cat) {
+      currentPriceCategory = cat;
+      $id('tabBtnFrames').classList.toggle('on', cat === 'frames');
+      $id('tabBtnPhotos').classList.toggle('on', cat === 'photos');
+      $id('framesTableSection').classList.toggle('hidden', cat !== 'frames');
+      $id('photosTableSection').classList.toggle('hidden', cat !== 'photos');
+    }
+
+    function selectPriceTier(tier) {
+      currentTierView = tier;
+      ['base', 'lab', 'photo', 'retail'].forEach(t => $id('pill-' + t).classList.toggle('active', t === tier));
+      $id('editHintText').textContent = tier === 'base'
+        ? 'در تب قیمت خرید (پایه)، سایزها و قیمت کارگاه را مستقیم ویرایش کنید. بقیه تعرفه‌ها خودکار محاسبه می‌شوند.'
+        : 'قیمت‌ها خودکار محاسبه شده‌اند؛ هر خانه‌ای را دستی عوض کنید به رنگ طلایی مشخص می‌شود.';
+      $id('tierResetBar').classList.toggle('hidden', tier === 'base');
+      renderPriceTables();
+    }
+
+    function updateFrameRow(r, key, val) {
+      if (key.startsWith('s')) appData.frameRows23[r][key] = val.trim();
+      else { appData.frameRows23[r][key] = numIn(val); clearOverridesForKey(appData.frameRows23[r], key); }
+      saveData();
+    }
+    function updatePhotoRow(i, key, val) {
+      if (key === 'size') appData.photoRows[i].size = val.trim();
+      else { appData.photoRows[i][key] = numIn(val); clearOverridesForKey(appData.photoRows[i], key); }
+      saveData();
+    }
+    function updateTierPrice(kind, idx, key, val) {
+      const tier = currentTierView;
+      if (tier === 'base') return;
+      const row = kind === 'f' ? appData.frameRows23[idx] : appData.photoRows[idx];
+      if (!row) return;
+      const v = Math.round(numIn(val));
+      const comp = calculateTierPrice(row[key], tier);
+      if (v <= 0 || v === comp) {
+        if (row.o && row.o[tier]) {
+          delete row.o[tier][key];
+          if (!Object.keys(row.o[tier]).length) delete row.o[tier];
+          if (!Object.keys(row.o).length) delete row.o;
+        }
+      } else {
+        row.o = row.o || {};
+        row.o[tier] = row.o[tier] || {};
+        row.o[tier][key] = v;
+      }
+      saveData();
+      renderPriceTables();
+    }
+    function resetTierOverrides() {
+      const tier = currentTierView;
+      if (tier === 'base' || !confirm('قیمت‌های دستی این تعرفه پاک و خودکار شوند؟')) return;
+      [appData.frameRows23, appData.photoRows].forEach(arr => arr.forEach(r => {
+        if (r.o) { delete r.o[tier]; if (!Object.keys(r.o).length) delete r.o; }
+      }));
+      saveData();
+      renderPriceTables();
+    }
+
+    function addPriceRow() {
+      if (currentPriceCategory === 'frames') appData.frameRows23.push({});
+      else appData.photoRows.push({ size: '' });
+      saveData(); renderPriceTables();
+    }
+    function delPriceRow(kind, i) {
+      if (!confirm('این ردیف حذف شود؟')) return;
+      (kind === 'f' ? appData.frameRows23 : appData.photoRows).splice(i, 1);
+      saveData(); renderPriceTables();
+    }
+    function addPriceCol() {
+      const name = (prompt('نام ستون جدید (مثلاً قاب ۴ سانتی یا چاپ مخملی):') || '').trim();
+      if (!name) return;
+      if (currentPriceCategory === 'frames') {
+        let n = 1; const used = appData.frameCols.map(c => c.sk);
+        while (used.includes('s' + n)) n++;
+        appData.frameCols.push({ sk: 's' + n, pk: 'p' + n, name });
+      } else {
+        let n = 1; const used = appData.photoCols.map(c => c.k);
+        while (used.includes('c' + n)) n++;
+        appData.photoCols.push({ k: 'c' + n, name });
+      }
+      saveData(); renderPriceTables();
+    }
+    function renamePriceCol(kind, i, v) {
+      (kind === 'f' ? appData.frameCols : appData.photoCols)[i].name = v.trim() || 'بدون نام';
+      saveData(); renderPriceTables();
+    }
+    function delPriceCol(kind, i) {
+      if (!confirm('این ستون با تمام قیمت‌هایش حذف شود؟')) return;
+      if (kind === 'f') {
+        const c = appData.frameCols[i];
+        appData.frameRows23.forEach(r => { clearOverridesForKey(r, c.pk); delete r[c.sk]; delete r[c.pk]; });
+        appData.frameCols.splice(i, 1);
+      } else {
+        const c = appData.photoCols[i];
+        appData.photoRows.forEach(r => { clearOverridesForKey(r, c.k); delete r[c.k]; });
+        appData.photoCols.splice(i, 1);
+      }
+      saveData(); renderPriceTables();
+    }
+
+    function renderPriceTables() {
+      const tier = currentTierView, isBase = tier === 'base';
+      const fc = appData.frameCols, pc = appData.photoCols;
+      $id('priceEditBar').classList.toggle('hidden', !isBase);
+
+      const hc = (c, i, kind, span) => isBase
+        ? `<th colspan="${span}"><div style="display:flex;gap:4px;align-items:center;"><input class="cell-input" style="color:#fff;font-weight:800;" value="${esc(c.name)}" onchange="renamePriceCol('${kind}',${i},this.value)" /><button type="button" class="btn btn-danger btn-sm" style="min-height:26px;padding:2px 7px;" onclick="delPriceCol('${kind}',${i})">✕</button></div></th>`
+        : `<th colspan="${span}">${esc(c.name)}</th>`;
+
+      $id('framesHead').innerHTML =
+        `<tr>${fc.map((c, i) => hc(c, i, 'f', 2)).join('')}${isBase ? '<th rowspan="2">حذف</th>' : ''}</tr>` +
+        `<tr>${fc.map(() => '<th>سایز</th><th>قیمت (تومان)</th>').join('')}</tr>`;
+      $id('framesGridTable').style.minWidth = Math.max(560, fc.length * 195) + 'px';
+      $id('photosHead').innerHTML = `<tr><th>سایز</th>${pc.map((c, i) => hc(c, i, 'p', 1)).join('')}${isBase ? '<th>حذف</th>' : ''}</tr>`;
+
+      $id('framesTableBody').innerHTML = appData.frameRows23.map((row, r) => {
+        const cells = fc.map(c => {
+          const sk = c.sk, pk = c.pk;
+          if (isBase) {
+            return `<td class="col-size"><input class="cell-input" value="${esc(row[sk] || '')}" placeholder="-" onchange="updateFrameRow(${r},'${sk}',this.value)" /></td>
+                    <td class="col-price"><input class="cell-input num" type="number" value="${row[pk] || ''}" placeholder="-" onchange="updateFrameRow(${r},'${pk}',this.value)" /></td>`;
+          }
+          const sz = row[sk];
+          if (!sz) return `<td class="col-size">—</td><td class="col-price">—</td>`;
+          const cls = hasOverride(row, pk, tier) ? 'manual' : 'auto';
+          const v = effPrice(row, pk, tier);
+          return `<td class="col-size">${fmtSize(sz)}</td><td class="col-price"><input class="cell-input num ${cls}" type="number" value="${v || ''}" placeholder="-" onchange="updateTierPrice('f',${r},'${pk}',this.value)" /></td>`;
+        }).join('');
+        return `<tr>${cells}${isBase ? `<td><button type="button" class="btn btn-danger btn-sm" style="min-height:28px;padding:2px 8px;" onclick="delPriceRow('f',${r})">✕</button></td>` : ''}</tr>`;
+      }).join('');
+
+      $id('photosTableBody').innerHTML = appData.photoRows.map((row, i) => {
+        const first = isBase
+          ? `<td class="col-size"><input class="cell-input" value="${esc(row.size || '')}" onchange="updatePhotoRow(${i},'size',this.value)" /></td>`
+          : `<td class="col-size">${fmtSize(row.size || '')}</td>`;
+        const cells = pc.map(c => {
+          if (isBase) {
+            return `<td class="col-price"><input class="cell-input num" type="number" value="${row[c.k] || ''}" placeholder="-" onchange="updatePhotoRow(${i},'${c.k}',this.value)" /></td>`;
+          }
+          const cls = hasOverride(row, c.k, tier) ? 'manual' : 'auto';
+          const v = effPrice(row, c.k, tier);
+          return `<td class="col-price"><input class="cell-input num ${cls}" type="number" value="${v || ''}" placeholder="-" onchange="updateTierPrice('p',${i},'${c.k}',this.value)" /></td>`;
+        }).join('');
+        return `<tr>${first}${cells}${isBase ? `<td><button type="button" class="btn btn-danger btn-sm" style="min-height:28px;padding:2px 8px;" onclick="delPriceRow('p',${i})">✕</button></td>` : ''}</tr>`;
+      }).join('');
+    }
+
+    function exportPriceListCSV() {
+      let csv = '\uFEFF';
+      if (currentPriceCategory === 'frames') {
+        csv += appData.frameCols.map(c => `"${c.name}","قیمت"`).join(',') + '\n';
+        appData.frameRows23.forEach(r => {
+          csv += appData.frameCols.map(c => `"${r[c.sk] || ''}",${effPrice(r, c.pk, currentTierView) || ''}`).join(',') + '\n';
+        });
+      } else {
+        csv += '"سایز",' + appData.photoCols.map(c => `"${c.name}"`).join(',') + '\n';
+        appData.photoRows.forEach(r => {
+          csv += `"${r.size || ''}",` + appData.photoCols.map(c => effPrice(r, c.k, currentTierView) || '').join(',') + '\n';
+        });
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = `Yadora-PriceList-${currentPriceCategory}-${currentTierView}.csv`;
+      a.click();
+    }
+
+    // ===== Payments & Cheques Core =====
+    const isBounced = (p) => p.method === 'cheque' && p.cheque && p.cheque.status === 'bounced';
+    const docPaid = (inv) => (inv.payments || []).reduce((a, p) => a + (isBounced(p) ? 0 : (Number(p.amount) || 0)), 0);
+    const docRemain = (inv) => Math.max(0, Math.round((inv.totalSell || 0) - docPaid(inv)));
+    function syncDocStatus(inv) { inv.status = docRemain(inv) <= 0 ? 'paid' : 'unpaid'; }
+    function payState(inv) {
+      const paid = docPaid(inv), rem = docRemain(inv);
+      if (rem <= 0) return { label: 'تسویه شده', color: '#2e7d52', badge: 'badge-paid' };
+      if (paid > 0) return { label: `پرداخت جزئی — مانده ${money(rem)}`, color: '#a68243', badge: 'badge-warn' };
+      return { label: 'تسویه نشده', color: '#b4534a', badge: 'badge-unpaid' };
+    }
+
+    // ===== Invoice Builder (تب فاکتور) =====
+    function fillCategorySelect(id, keep) {
+      const sel = $id(id), old = keep || sel.value;
+      sel.innerHTML = appData.frameCols.map((c, i) => `<option value="f${i}">${esc(c.name)}</option>`).join('') +
+        appData.photoCols.map((c, i) => `<option value="p${i}">${esc(c.name)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === old)) sel.value = old;
+    }
+
+    function buildItemOptions(tier, cat) {
+      const out = [];
+      if (!cat) return out;
+      if (cat[0] === 'f') {
+        const c = appData.frameCols[+cat.slice(1)]; if (!c) return out;
+        appData.frameRows23.forEach(r => {
+          if (r[c.sk] && (r[c.pk] > 0 || hasOverride(r, c.pk, tier))) {
+            out.push({ title: `${c.name} · ${r[c.sk]}`, size: r[c.sk], base: r[c.pk] || 0, sell: effPrice(r, c.pk, tier) });
+          }
+        });
+      } else {
+        const c = appData.photoCols[+cat.slice(1)]; if (!c) return out;
+        appData.photoRows.forEach(r => {
+          if (r.size && (r[c.k] > 0 || hasOverride(r, c.k, tier))) {
+            out.push({ title: `${c.name} · ${r.size}`, size: r.size, base: r[c.k] || 0, sell: effPrice(r, c.k, tier) });
+          }
+        });
+      }
+      return out;
+    }
+
+    function fillItemSelect(selId, catId, tier) {
+      const sel = $id(selId); sel.innerHTML = '';
+      buildItemOptions(tier, $id(catId).value).forEach(o => {
+        const op = document.createElement('option');
+        op.value = JSON.stringify(o);
+        op.textContent = `${fmtSize(o.size)} — (${money(o.sell)} تومان)`;
+        sel.appendChild(op);
+      });
+    }
+
+    function calcDoc(items, pct, fixed) {
+      items.forEach(it => {
+        it.totalBase = (Number(it.baseUnit) || 0) * it.qty;
+        it.totalSell = Math.round((Number(it.sellUnit) || 0) * it.qty * (1 - (Number(it.discPct) || 0) / 100));
+      });
+      const subtotal = items.reduce((a, i) => a + i.totalSell, 0);
+      const totalBase = items.reduce((a, i) => a + i.totalBase, 0);
+      let d = Math.round(subtotal * (Number(pct) || 0) / 100) + Math.round(Number(fixed) || 0);
+      d = Math.max(0, Math.min(subtotal, d));
+      return { subtotal, discount: d, totalBase, totalSell: subtotal - d, profit: subtotal - d - totalBase };
+    }
+
+    function nfInit() { nfRenderType(); nfRenderDraft(); nfRenderRecent(); nfRenderTrash(); }
+
+    function nfRenderType() {
+      const tn = appData.tierNames;
+      $id('nfTypePills').innerHTML = [['lab', tn.lab], ['photo', tn.photo], ['retail', tn.retail]]
+        .map(([t, l]) => `<button type="button" class="tier-pill ${nf.type === t ? 'active' : ''}" onclick="nfSetType('${t}')">${esc(l)}</button>`).join('');
+
+      const box = $id('nfCustBox');
+      if (nf.type === 'retail') {
+        box.innerHTML = `
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div><label>نام خریدار</label><input id="nfBuyerName" value="${esc(nf.preBuyerName || '')}" placeholder="اختیاری" /></div>
+            <div><label>شماره تماس</label><input id="nfBuyerPhone" inputmode="tel" placeholder="09..." /></div>
+            <div><label>آیدی عددی تلگرام (برای ارسال خودکار)</label><input id="nfTgUid" class="num" inputmode="numeric" value="${esc(nf.preTgUid || '')}" placeholder="اختیاری" /></div>
+          </div>
+          <div class="grid-3">
+            <div><label>نحوه ارسال</label><select id="nfShipMethod">${Object.keys(SHIP).map(k => `<option value="${k}">${SHIP[k]}</option>`).join('')}</select></div>
+            <div><label>کد پستی</label><input id="nfPostal" inputmode="numeric" placeholder="اختیاری" /></div>
+            <div><label>کد رهگیری</label><input id="nfTrack" placeholder="اختیاری" /></div>
+          </div>
+          <div style="margin-top:8px;"><label>آدرس تحویل</label><input id="nfShipAddress" placeholder="آدرس (برای پست / پیک / تیپاکس الزامی)" /></div>`;
+      } else {
+        const list = appData.customers.filter(c => !c.isRetail && !c.archived && c.tier === nf.type);
+        if (nf.custId && !list.some(c => c.id === nf.custId)) nf.custId = null;
+        box.innerHTML = `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+            <div style="flex:1;min-width:200px;">
+              <label>انتخاب مشتری (${esc(tn[nf.type])})</label>
+              <select id="nfCust" onchange="nf.custId=Number(this.value)||null">
+                <option value="">— انتخاب مشتری —</option>
+                ${list.map(c => `<option value="${c.id}" ${c.id === nf.custId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <button type="button" class="btn" onclick="$id('nfNewCust').classList.toggle('hidden')">+ مشتری جدید</button>
+          </div>
+          <div id="nfNewCust" class="grid-3 hidden" style="margin-top:8px;">
+            <input id="nfNcName" placeholder="نام مشتری *" />
+            <input id="nfNcPhone" placeholder="تلفن" />
+            <input id="nfNcTgId" inputmode="numeric" placeholder="آیدی تلگرام (اختیاری)" />
+            <input id="nfNcAddress" placeholder="آدرس" style="grid-column:1/-1;" />
+            <button type="button" class="btn btn-success btn-sm" onclick="nfCreateCust()">ایجاد و انتخاب</button>
+          </div>`;
+      }
+      fillCategorySelect('nfCat');
+      fillItemSelect('nfItem', 'nfCat', nf.type);
+    }
+
+    function nfCreateCust() {
+      const name = ($id('nfNcName').value || '').trim();
+      if (!name) { toast('نام مشتری را وارد کنید'); return; }
+      const id = Date.now();
+      appData.customers.unshift({
+        id, name,
+        phone: ($id('nfNcPhone').value || '').trim(),
+        tgUserId: numIn($id('nfNcTgId').value) || 0,
+        address: ($id('nfNcAddress').value || '').trim(),
+        tier: nf.type, invoices: [], proformas: []
+      });
+      nf.custId = id;
+      saveData(); nfRenderType(); renderCustomers(); toast('پرونده مشتری ایجاد شد');
+    }
+
+    function nfSetType(t) {
+      if (t === nf.type) return;
+      if (nf.items.length && !confirm('با تغییر تعرفه، اقلام پیش‌نویس فعلی پاک می‌شوند. ادامه می‌دهید؟')) return;
+      nf.type = t; nf.custId = null; nf.items = [];
+      nfRenderType(); nfRenderDraft();
+    }
+
+    function nfGoCustomer(id) {
+      const c = appData.customers.find(x => x.id === id);
+      if (!c) return;
+      closeModal('customerModal');
+      nf = { type: c.tier, custId: id, items: [], preTgUid: c.tgUserId || '', preBuyerName: c.name };
+      openPage('invoice');
+    }
+
+    function nfAdd() {
+      const v = $id('nfItem').value;
+      if (!v) { toast('قیمتی برای این دسته ثبت نشده است'); return; }
+      const p = JSON.parse(v);
+      const qty = Math.max(1, Math.floor(numIn($id('nfQty').value)) || 1);
+      nf.items.push({ title: p.title, qty, baseUnit: p.base, sellUnit: p.sell, discPct: 0, note: '' });
+      $id('nfQty').value = 1;
+      nfRenderDraft();
+    }
+
+    function nfSetDisc(i, v) { nf.items[i].discPct = Math.max(0, Math.min(100, numIn(v))); nfRenderDraft(); }
+    function nfSetNote(i, v) { nf.items[i].note = v.trim(); }
+    function nfRemove(i) { nf.items.splice(i, 1); nfRenderDraft(); }
+
+    function nfRenderDraft() {
+      const box = $id('nfDraft');
+      if (!nf.items.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const r = calcDoc(nf.items, numIn($id('nfDiscPct').value), numIn($id('nfDiscFixed').value));
+      $id('nfDraftBody').innerHTML = nf.items.map((it, i) => `
+        <tr>
+          <td>
+            <div style="font-weight:700;">${ttl(it.title)}</div>
+            <input type="text" value="${esc(it.note || '')}" placeholder="کد فریم / رنگ / توضیح ردیف" style="margin-top:4px;min-height:32px;padding:4px 7px;font-size:13px;" onchange="nfSetNote(${i},this.value)" />
+          </td>
+          <td class="num">${fa(it.qty)}</td>
+          <td class="num">${money(it.sellUnit)}</td>
+          <td><input type="number" min="0" max="100" value="${it.discPct || ''}" placeholder="۰" style="width:62px;min-height:32px;padding:4px;text-align:center;" onchange="nfSetDisc(${i},this.value)" /></td>
+          <td class="num" style="font-weight:800;">${money(it.totalSell)}</td>
+          <td><button type="button" class="btn btn-danger btn-sm" style="min-height:30px;padding:2px 8px;" onclick="nfRemove(${i})">✕</button></td>
+        </tr>`).join('');
+      $id('nfTotalText').textContent = r.discount > 0
+        ? `جمع ${money(r.subtotal)} − تخفیف ${money(r.discount)} = ${money(r.totalSell)} تومان`
+        : `مبلغ کل: ${money(r.totalSell)} تومان`;
+    }
+
+    function nfSubmit(kind) {
+      if (!nf.items.length) { toast('ابتدا حداقل یک قلم اضافه کنید'); return; }
+      let cust;
+      if (nf.type === 'retail') cust = retailBucket();
+      else {
+        cust = appData.customers.find(c => c.id === nf.custId);
+        if (!cust) { toast('لطفاً مشتری را انتخاب کنید'); return; }
+      }
+      const pre = kind === 'pre';
+      const items = nf.items.map(i => Object.assign({}, i));
+      const pct = numIn($id('nfDiscPct').value), fixed = numIn($id('nfDiscFixed').value);
+      const r = calcDoc(items, pct, fixed);
+      const id = Date.now();
+      const no = pre ? appData.proformaCounter++ : appData.invoiceCounter++;
+      const status = pre ? 'unpaid' : $id('nfStatus').value;
+
+      const doc = {
+        id, no, date: fmtDate(id), status, items,
+        subtotal: r.subtotal, discount: r.discount, discPct: pct, discFixed: fixed,
+        note: ($id('nfNote').value || '').trim(),
+        totalBase: r.totalBase, totalSell: r.totalSell, profit: r.profit,
+        showBank: !pre && !!$id('nfShowBank').checked
+      };
+
+      if (cust.isRetail) {
+        const m = $id('nfShipMethod').value;
+        const addr = ($id('nfShipAddress').value || '').trim();
+        if (shipNeedsAddr(m) && !addr) { toast(`برای ${SHIP[m]} وارد کردن آدرس الزامی است`); return; }
+        doc.buyerName = ($id('nfBuyerName').value || '').trim();
+        doc.buyerPhone = ($id('nfBuyerPhone').value || '').trim();
+        doc.tgUserId = numIn($id('nfTgUid').value) || 0;
+        doc.shipMethod = m;
+        doc.buyerAddress = addr;
+        doc.buyerPostal = ($id('nfPostal').value || '').trim();
+        doc.trackCode = ($id('nfTrack').value || '').trim();
+      } else {
+        doc.tgUserId = cust.tgUserId || 0;
+      }
+
+      if (!pre) {
+        doc.payments = status === 'paid' && r.totalSell > 0 ? [{ id: id + 1, method: 'cash', amount: r.totalSell, ts: id, ref: '', note: '' }] : [];
+        syncDocStatus(doc);
+      }
+
+      (pre ? cust.proformas : cust.invoices).unshift(doc);
+      const showImg = $id('nfShowImg').checked;
+      nf.items = []; nf.preTgUid = ''; nf.preBuyerName = '';
+      ['nfDiscPct', 'nfDiscFixed', 'nfNote'].forEach(k => { $id(k).value = ''; });
+      saveData();
+      nfInit();
+      renderCustomers();
+      renderAccounting();
+      haptic('success');
+      toast(pre ? `پیش‌فاکتور شماره ${fa(no)} صادر شد` : `فاکتور شماره ${fa(no)} ثبت شد`);
+      if (showImg) exportInvoiceImage(cust.id, id, kind);
+    }
+
+    // ===== Send Invoice Directly via Telegram Mini App (sendData -> bot.py) =====
+    function sendInvoiceToTelegram(cid, id, kind) {
+      const { c, d } = findDoc(cid, id, kind);
+      if (!d) return;
+      if (!tg || typeof tg.sendData !== 'function') {
+        toast('ارسال خودکار به تلگرام فقط وقتی فعال است که داشبورد از دکمه کیبورد بات تلگرام باز شده باشد', 4500);
+        return;
+      }
+      const targetUid = d.tgUserId || c.tgUserId || 0;
+      const payload = {
+        action: 'issue_invoice',
+        kind: kind === 'pre' ? 'pre' : 'inv',
+        uid: targetUid,
+        name: c.name,
+        phone: c.phone || '',
+        num: String(d.no),
+        date: fmtDate(d.id),
+        items: d.items.map(it => ({ t: it.title, q: it.qty, p: it.sellUnit, n: it.note || '' })),
+        disc: d.discount || 0,
+        ship: 0,
+        note: d.note || ''
+      };
+      const str = JSON.stringify(payload);
+      if (new TextEncoder().encode(str).length > 4096) {
+        toast('تعداد اقلام برای ارسال متنی از سقف ۴ کیلوبایت تلگرام بیشتر است؛ از عکس فاکتور استفاده کنید', 4500);
+        return;
+      }
+      haptic('success');
+      try { tg.sendData(str); } catch (_) { toast('ارسال از این حالت ممکن نیست؛ داشبورد را از دکمه پایین چت بات باز کنید'); }
+    }
+
+    // ===== Invoice Cards & Actions =====
+    function getAllInvoicesFlat() {
+      const out = [];
+      appData.customers.forEach(c => c.invoices.forEach(inv => out.push({ inv, cust: shownCust(inv, c), rawCustId: c.id })));
+      return out.sort((a, b) => b.inv.no - a.inv.no);
+    }
+
+    function findDoc(cid, id, kind) {
+      const c = appData.customers.find(x => x.id === cid);
+      if (!c) return {};
+      const d = (kind === 'pre' ? c.proformas : c.invoices).find(x => x.id === id);
+      return { c: d ? shownCust(d, c) : c, rawC: c, d };
+    }
+
+    function toggleInvoiceOpen(id) {
+      if (openInvoiceIds.has(id)) openInvoiceIds.delete(id); else openInvoiceIds.add(id);
+      document.querySelectorAll(`[data-inv="${id}"]`).forEach(el => el.classList.toggle('open', openInvoiceIds.has(id)));
+    }
+
+    function invoiceCardHTML(inv, cust, rawCustId, scope, kind = 'inv') {
+      const pre = kind === 'pre', open = openInvoiceIds.has(inv.id);
+      const ps = payState(inv);
+      const items = inv.items.map(it => `
+        <div class="inv-line">
+          <span>${ttl(it.title)} × ${fa(it.qty)}${it.note ? ` <small style="color:var(--text-muted)">(${esc(it.note)})</small>` : ''}${it.discPct > 0 ? ` <small style="color:var(--danger)">(${fa(it.discPct)}٪ تخفیف)</small>` : ''}</span>
+          <span class="num">${money(it.totalSell)} تومان</span>
+        </div>`).join('');
+      return `
+        <div class="inv-card ${open ? 'open' : ''}" data-inv="${inv.id}">
+          <div class="inv-head" onclick="toggleInvoiceOpen(${inv.id})">
+            <span>${pre ? 'پیش‌فاکتور' : 'فاکتور'} شماره ${fa(inv.no)}</span>
+            ${scope !== 'm' ? `<span class="inv-shop">${esc(cust.name)}</span>` : ''}
+            ${pre ? '<span class="badge badge-warn" style="margin-inline-start:auto;">پیش‌فاکتور</span>' : `<span class="inv-dot ${inv.status === 'paid' ? 'paid' : 'unpaid'}"></span>`}
+            <span class="inv-chev">▾</span>
+          </div>
+          <div class="inv-body">
+            <div class="inv-meta">
+              <span>تاریخ: ${fmtDate(inv.id)}</span>
+              ${cust.phone ? `<span>تلفن: ${esc(fa(cust.phone))}</span>` : ''}
+              ${!pre ? `<span class="badge ${ps.badge}">${ps.label}</span>` : ''}
+            </div>
+            ${inv.shipMethod ? `<div class="hint" style="margin-bottom:6px;">ارسال: ${SHIP[inv.shipMethod] || ''}${inv.buyerAddress ? ' | ' + esc(inv.buyerAddress) : ''}${inv.trackCode ? ' | رهگیری: ' + esc(inv.trackCode) : ''}</div>` : ''}
+            ${items}
+            ${inv.discount > 0 ? `<div class="inv-line" style="color:var(--danger);"><span>تخفیف کلی</span><span class="num">− ${money(inv.discount)} تومان</span></div>` : ''}
+            ${inv.note ? `<div class="hint" style="margin-top:6px;">توضیحات: ${esc(inv.note)}</div>` : ''}
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
+              <strong style="color:var(--accent);" class="num">جمع کل: ${money(inv.totalSell)} تومان</strong>
+              <div class="btn-row">
+                ${pre
+                  ? `<button type="button" class="btn btn-warning btn-sm" onclick="convertProforma(${rawCustId},${inv.id})">تبدیل به فاکتور</button>`
+                  : `<button type="button" class="btn btn-primary btn-sm" onclick="openPay(${rawCustId},${inv.id})">پرداخت‌ها</button>`}
+                <button type="button" class="btn btn-sm" onclick="openDocEdit(${rawCustId},${inv.id},'${kind}')">ویرایش</button>
+                <button type="button" class="btn btn-success btn-sm" onclick="exportInvoiceImage(${rawCustId},${inv.id},'${kind}')">عکس سند</button>
+                <button type="button" class="btn btn-sm" onclick="sendInvoiceToTelegram(${rawCustId},${inv.id},'${kind}')">ارسال به تلگرام</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="trashDoc(${rawCustId},${inv.id},'${kind}')">حذف</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function nfRenderRecent() {
+      const box = $id('nfRecent');
+      const invs = getAllInvoicesFlat().slice(0, 8);
+      const pres = [];
+      appData.customers.forEach(c => c.proformas.forEach(p => pres.push({ inv: p, cust: shownCust(p, c), rawCustId: c.id })));
+      pres.sort((a, b) => b.inv.no - a.inv.no);
+      box.innerHTML =
+        (invs.length ? invs.map(x => invoiceCardHTML(x.inv, x.cust, x.rawCustId, 'a', 'inv')).join('') : '<p class="hint">هنوز فاکتوری ثبت نشده است.</p>') +
+        (pres.length ? `<div style="font-weight:800;font-size:0.86rem;margin:14px 0 8px;">آخرین پیش‌فاکتورها</div>` + pres.slice(0, 6).map(x => invoiceCardHTML(x.inv, x.cust, x.rawCustId, 'a', 'pre')).join('') : '');
+    }
+
+    function convertProforma(cid, id) {
+      const c = appData.customers.find(x => x.id === cid);
+      const d = c && c.proformas.find(x => x.id === id);
+      if (!d || !confirm('این پیش‌فاکتور به فاکتور نهایی تبدیل شود؟')) return;
+      c.proformas = c.proformas.filter(x => x.id !== id);
+      d.no = appData.invoiceCounter++;
+      d.id = Date.now();
+      d.date = fmtDate(d.id);
+      d.status = 'unpaid';
+      d.payments = [];
+      c.invoices.unshift(d);
+      saveData(); refreshAllDocs(); toast(`فاکتور شماره ${fa(d.no)} صادر شد`);
+    }
+
+    function trashDoc(cid, id, kind) {
+      const c = appData.customers.find(x => x.id === cid); if (!c) return;
+      const pre = kind === 'pre', list = pre ? c.proformas : c.invoices;
+      const d = list.find(x => x.id === id); if (!d) return;
+      if (!confirm(`${pre ? 'پیش‌فاکتور' : 'فاکتور'} شماره ${fa(d.no)} به سطل بازیافت منتقل شود؟`)) return;
+      if (pre) c.proformas = c.proformas.filter(x => x.id !== id);
+      else c.invoices = c.invoices.filter(x => x.id !== id);
+      appData.trash.unshift({ tid: Date.now(), kind, cid, cname: shownCust(d, c).name, doc: d, at: Date.now() });
+      saveData(); refreshAllDocs(); toast('به سطل بازیافت منتقل شد');
+    }
+
+    function nfRenderTrash() {
+      $id('trashCount').textContent = fa(appData.trash.length);
+      $id('trashList').innerHTML = appData.trash.length ? appData.trash.map(x => `
+        <div class="stat-box" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong>${x.kind === 'pre' ? 'پیش‌فاکتور' : 'فاکتور'} ${fa(x.doc.no)} — ${esc(x.cname)}</strong>
+            <div class="hint">${money(x.doc.totalSell)} تومان | ${fmtDate(x.at)}</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-success btn-sm" onclick="trashRestore(${x.tid})">بازگردانی</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="trashErase(${x.tid})">حذف دائمی</button>
+          </div>
+        </div>`).join('') : '<p class="hint">سطل بازیافت خالی است.</p>';
+    }
+
+    function trashRestore(tid) {
+      const t = appData.trash.find(x => x.tid === tid); if (!t) return;
+      let c = appData.customers.find(x => x.id === t.cid) || retailBucket();
+      (t.kind === 'pre' ? c.proformas : c.invoices).unshift(t.doc);
+      appData.trash = appData.trash.filter(x => x.tid !== tid);
+      saveData(); refreshAllDocs(); toast('سند بازگردانی شد');
+    }
+
+    function trashErase(tid) {
+      if (!confirm('برای همیشه حذف شود؟')) return;
+      appData.trash = appData.trash.filter(x => x.tid !== tid);
+      saveData(); nfRenderTrash();
+    }
+
+    function refreshAllDocs() {
+      nfRenderRecent(); nfRenderTrash();
+      renderCustomers(); renderAccounting();
+      if (activeCustomerId && $id('customerModal').classList.contains('active')) renderCustomerInvoices();
+    }
+
+    // ===== Edit Document Modal =====
+    function openDocEdit(cid, id, kind) {
+      const { d } = findDoc(cid, id, kind); if (!d) return;
+      de = {
+        cid, id, kind,
+        items: d.items.map(i => Object.assign({ discPct: 0, note: '' }, i)),
+        pct: d.discPct || 0, fixed: d.discFixed || 0, note: d.note || '',
+        showBank: !!d.showBank, buyerName: d.buyerName || '', buyerPhone: d.buyerPhone || '',
+        tgUserId: d.tgUserId || ''
+      };
+      renderDocEdit();
+      $id('docEditModal').classList.add('active');
+    }
+    function deSet(i, k, v) {
+      if (k === 'note') de.items[i].note = v.trim();
+      else if (k === 'qty') de.items[i].qty = Math.max(1, Math.floor(numIn(v)));
+      else if (k === 'discPct') de.items[i].discPct = Math.max(0, Math.min(100, numIn(v)));
+      else de.items[i][k] = Math.max(0, numIn(v));
+      renderDocEdit();
+    }
+    function deDel(i) { de.items.splice(i, 1); renderDocEdit(); }
+    function renderDocEdit() {
+      const { c, rawC } = findDoc(de.cid, de.id, de.kind);
+      const r = calcDoc(de.items, de.pct, de.fixed);
+      $id('docEditTitle').textContent = `${de.kind === 'pre' ? 'ویرایش پیش‌فاکتور' : 'ویرایش فاکتور'} — ${c.name}`;
+      $id('docEditBody').innerHTML = `
+        ${rawC.isRetail ? `<div class="grid-3" style="margin-bottom:10px;">
+          <input value="${esc(de.buyerName)}" placeholder="نام خریدار" onchange="de.buyerName=this.value" />
+          <input value="${esc(de.buyerPhone)}" placeholder="تلفن خریدار" onchange="de.buyerPhone=this.value" />
+          <input value="${esc(String(de.tgUserId || ''))}" inputmode="numeric" placeholder="آیدی تلگرام" onchange="de.tgUserId=this.value" />
+        </div>` : ''}
+        <div class="table-wrapper">
+          <table class="price-table" style="min-width:480px;">
+            <thead><tr><th>شرح</th><th>تعداد</th><th>فی</th><th>٪تخفیف</th><th>جمع</th><th>حذف</th></tr></thead>
+            <tbody>${de.items.map((it, i) => `
+              <tr>
+                <td><div>${ttl(it.title)}</div><input value="${esc(it.note || '')}" placeholder="توضیح ردیف" style="min-height:30px;padding:3px 6px;font-size:12.5px;margin-top:3px;" onchange="deSet(${i},'note',this.value)" /></td>
+                <td style="width:13%"><input class="num" style="min-height:32px;padding:3px;text-align:center;" value="${it.qty}" onchange="deSet(${i},'qty',this.value)" /></td>
+                <td style="width:20%"><input class="num" style="min-height:32px;padding:3px;text-align:center;" value="${it.sellUnit}" onchange="deSet(${i},'sellUnit',this.value)" /></td>
+                <td style="width:13%"><input class="num" style="min-height:32px;padding:3px;text-align:center;" value="${it.discPct || ''}" onchange="deSet(${i},'discPct',this.value)" /></td>
+                <td class="num">${money(it.totalSell)}</td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="deDel(${i})">✕</button></td>
+              </tr>`).join('')}</tbody>
+          </table>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div><label>تخفیف کلی (٪)</label><input value="${de.pct || ''}" onchange="de.pct=Math.max(0,Math.min(100,numIn(this.value)));renderDocEdit()" /></div>
+          <div><label>تخفیف کلی (تومان)</label><input value="${de.fixed || ''}" onchange="de.fixed=numIn(this.value);renderDocEdit()" /></div>
+        </div>
+        <input id="deNote" value="${esc(de.note)}" placeholder="توضیحات سند" style="margin-top:8px;" onchange="de.note=this.value" />
+        ${de.kind !== 'pre' ? `<label class="chk" style="margin-top:8px;"><input type="checkbox" ${de.showBank ? 'checked' : ''} onchange="de.showBank=this.checked" /> نمایش شماره کارت روی فاکتور</label>` : ''}
+        <div style="margin:10px 0;font-weight:800;color:var(--accent);" class="num">مبلغ نهایی: ${money(r.totalSell)} تومان</div>
+        <div class="btn-row"><button type="button" class="btn btn-success" onclick="saveDocEdit()">ذخیره تغییرات</button><button type="button" class="btn" onclick="closeModal('docEditModal')">انصراف</button></div>`;
+    }
+    function saveDocEdit() {
+      if (!de.items.length) { toast('حداقل یک قلم لازم است'); return; }
+      const { rawC, d } = findDoc(de.cid, de.id, de.kind); if (!d) return;
+      const r = calcDoc(de.items, de.pct, de.fixed);
+      Object.assign(d, {
+        items: de.items, subtotal: r.subtotal, discount: r.discount,
+        discPct: de.pct, discFixed: de.fixed, totalBase: r.totalBase,
+        totalSell: r.totalSell, profit: r.profit, note: (de.note || '').trim(),
+        showBank: de.showBank
+      });
+      if (rawC.isRetail) {
+        d.buyerName = de.buyerName.trim();
+        d.buyerPhone = de.buyerPhone.trim();
+        d.tgUserId = numIn(de.tgUserId) || 0;
+      }
+      if (de.kind !== 'pre') syncDocStatus(d);
+      saveData(); closeModal('docEditModal'); refreshAllDocs(); toast('تغییرات ذخیره شد');
+    }
+
+    // ===== Payments Modal =====
+    function pmDoc() {
+      const c = appData.customers.find(x => x.id === pm.cid);
+      return { c, d: c && c.invoices.find(x => x.id === pm.id) };
+    }
+    function openPay(cid, id) { pm = { cid, id, method: 'cash', amount: '' }; renderPay(); $id('payModal').classList.add('active'); }
+    function closePay() { closeModal('payModal'); pm = null; refreshAllDocs(); }
+    function pmMethod(m) { const a = $id('pmAmount'); if (a) pm.amount = a.value; pm.method = m; renderPayForm(); }
+    function renderPay() {
+      const { c, d } = pmDoc(); if (!d) return closePay();
+      const paid = docPaid(d), rem = docRemain(d);
+      $id('payTitle').textContent = `پرداخت‌ها — فاکتور ${fa(d.no)} (${shownCust(d, c).name})`;
+      const rows = (d.payments || []).map((p, i) => {
+        const ch = p.cheque, bad = isBounced(p);
+        return `<div class="stat-box" style="margin-bottom:8px;${bad ? 'border-color:var(--danger);opacity:.8;' : ''}">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <strong>${PAY_M[p.method] || p.method}</strong>
+            <strong class="num" style="${bad ? 'text-decoration:line-through;' : ''}">${money(p.amount)} تومان</strong>
+          </div>
+          <div class="hint">تاریخ: ${fmtDate(p.ts)}${p.ref ? ' | پیگیری: ' + esc(p.ref) : ''}${p.note ? ' | ' + esc(p.note) : ''}</div>
+          ${ch ? `<div class="hint" style="margin-top:4px;">شماره چک: <b>${esc(fa(ch.no))}</b> | سررسید: <b>${fmtDate(ch.due)}</b>${ch.bank ? ' | ' + esc(ch.bank) : ''}${ch.sayad ? ' | صیاد: ' + esc(fa(ch.sayad)) : ''}</div>
+            <select style="margin-top:6px;min-height:36px;color:${CHQ_ST[ch.status].c};" onchange="pmChqStatus(${i},this.value)">${Object.keys(CHQ_ST).map(k => `<option value="${k}" ${ch.status === k ? 'selected' : ''}>${CHQ_ST[k].t}</option>`).join('')}</select>` : ''}
+          <button type="button" class="btn btn-danger btn-sm" style="margin-top:6px;" onclick="pmDel(${i})">حذف پرداخت</button>
+        </div>`;
+      }).join('') || '<p class="hint">هنوز پرداختی ثبت نشده است.</p>';
+
+      $id('payBody').innerHTML = `
+        <div class="stat-box" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+            <span>مبلغ فاکتور: <b class="num">${money(d.totalSell)}</b></span>
+            <span>پرداخت‌شده: <b class="num" style="color:var(--success)">${money(paid)}</b></span>
+          </div>
+          <div style="margin-top:6px;font-weight:800;color:${rem > 0 ? 'var(--danger)' : 'var(--success)'};">${rem > 0 ? 'مانده حساب: ' + money(rem) + ' تومان' : 'تسویه کامل'}</div>
+        </div>
+        ${rows}
+        <div class="section-title" style="margin-top:14px;"><h2>ثبت پرداخت جدید</h2></div>
+        <div id="payForm"></div>`;
+      renderPayForm();
+    }
+    function renderPayForm() {
+      const { d } = pmDoc(), rem = docRemain(d), ch = pm.method === 'cheque';
+      $id('payForm').innerHTML = `
+        <div class="tier-pills">${Object.keys(PAY_M).map(k => `<button type="button" class="tier-pill ${pm.method === k ? 'active' : ''}" onclick="pmMethod('${k}')">${PAY_M[k]}</button>`).join('')}</div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input id="pmAmount" class="num" inputmode="numeric" placeholder="مبلغ (تومان)" value="${esc(pm.amount || '')}" />
+          <button type="button" class="btn btn-sm" onclick="$id('pmAmount').value='${rem}'">مانده کامل</button>
+        </div>
+        <label>${ch ? 'تاریخ دریافت چک' : 'تاریخ پرداخت'}</label>
+        <div style="margin-bottom:8px;">${jDateHTML('pmDate', Date.now())}</div>
+        ${ch ? `
+          <div class="grid-2" style="margin-bottom:8px;">
+            <input id="pmChNo" placeholder="شماره چک *" />
+            <input id="pmChSayad" placeholder="شناسه صیاد (۱۶ رقمی)" />
+            <input id="pmChBank" placeholder="نام بانک" />
+            <input id="pmChOwner" placeholder="صاحب حساب" />
+          </div>
+          <label>تاریخ سررسید چک</label>
+          <div style="margin-bottom:8px;">${jDateHTML('pmDue', Date.now() + 30 * DAY)}</div>
+          <select id="pmChStatus" style="margin-bottom:8px;">${Object.keys(CHQ_ST).map(k => `<option value="${k}">${CHQ_ST[k].t}</option>`).join('')}</select>
+        ` : `<input id="pmRef" placeholder="شماره پیگیری / کد تراکنش (اختیاری)" style="margin-bottom:8px;" />`}
+        <input id="pmNote" placeholder="توضیحات (اختیاری)" style="margin-bottom:10px;" />
+        <button type="button" class="btn btn-success" onclick="pmAdd()">ثبت پرداخت</button>`;
+    }
+    function pmAdd() {
+      const { d } = pmDoc();
+      const g = (i) => ($id(i) ? $id(i).value.trim() : '');
+      const amount = numIn(g('pmAmount'));
+      if (amount <= 0) { toast('مبلغ پرداختی را وارد کنید'); return; }
+      const p = { id: Date.now(), method: pm.method, amount, ts: jDateVal('pmDate'), ref: g('pmRef'), note: g('pmNote') };
+      if (pm.method === 'cheque') {
+        if (!g('pmChNo')) { toast('شماره چک را وارد کنید'); return; }
+        p.cheque = { no: g('pmChNo'), due: jDateVal('pmDue'), bank: g('pmChBank'), owner: g('pmChOwner'), sayad: g('pmChSayad'), status: g('pmChStatus') || 'pending' };
+      }
+      (d.payments = d.payments || []).push(p);
+      syncDocStatus(d); saveData(); pm.amount = ''; renderPay(); refreshAllDocs(); toast('پرداخت ثبت شد');
+    }
+    function pmDel(i) {
+      if (!confirm('این پرداخت حذف شود؟')) return;
+      const { d } = pmDoc(); d.payments.splice(i, 1); syncDocStatus(d); saveData(); renderPay(); refreshAllDocs();
+    }
+    function pmChqStatus(i, v) {
+      const { d } = pmDoc(); d.payments[i].cheque.status = v; syncDocStatus(d); saveData(); renderPay(); refreshAllDocs();
+    }
+
+    // ===== Customers =====
+    function addCustomer() {
+      const name = ($id('custShopName').value || '').trim();
+      if (!name) { toast('نام مشتری را وارد کنید'); return; }
+      appData.customers.unshift({
+        id: Date.now(), name,
+        phone: ($id('custPhone').value || '').trim(),
+        tier: $id('custTier').value,
+        tgUserId: numIn($id('custTgId').value) || 0,
+        address: ($id('custAddress').value || '').trim(),
+        invoices: [], proformas: []
+      });
+      ['custShopName', 'custPhone', 'custTgId', 'custAddress'].forEach(k => { $id(k).value = ''; });
+      saveData(); renderCustomers(); renderAccounting(); toast('پرونده مشتری ایجاد شد');
+    }
+
+    function renderCustomers() {
+      const box = $id('customersListContainer');
+      const q = ($id('searchCustInput').value || '').trim().toLowerCase();
+      const base = appData.customers.filter(c => !c.isRetail && !c.archived);
+      const list = base.filter(c => !q || (c.name + ' ' + (c.phone || '')).toLowerCase().includes(q));
+      if (!list.length) {
+        box.innerHTML = `<p class="hint">${base.length ? 'مشتری پیدا نشد.' : 'هنوز پرونده مشتری ایجاد نشده است.'}</p>`;
+      } else {
+        box.innerHTML = ['lab', 'photo'].map(t => {
+          const grp = list.filter(c => c.tier === t);
+          if (!grp.length) return '';
+          return `<div class="section-title" style="margin-top:8px;"><h2>${esc(appData.tierNames[t])}</h2><span class="badge badge-warn">${fa(grp.length)} مشتری</span></div>` +
+            grp.map(c => {
+              let sales = 0, unpaid = 0;
+              c.invoices.forEach(i => { sales += i.totalSell; unpaid += docRemain(i); });
+              return `<div class="stat-box" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <div style="font-weight:800;font-size:0.94rem;">${esc(c.name)}</div>
+                  <div class="hint">${c.phone ? 'تلفن: ' + esc(fa(c.phone)) : 'بدون شماره'}${c.address ? ' | ' + esc(c.address) : ''}</div>
+                  <div class="hint">کل خرید: <b class="num">${money(sales)}</b> | بدهی: <b class="num" style="color:${unpaid > 0 ? 'var(--danger)' : 'var(--success)'}">${money(unpaid)} تومان</b></div>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openCustomerModal(${c.id})">پرونده</button>
+                  <button type="button" class="btn btn-warning btn-sm" onclick="nfGoCustomer(${c.id})">فاکتور</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="archiveCustomer(${c.id})">حذف</button>
+                </div>
+              </div>`;
+            }).join('');
+        }).join('');
+      }
+      const arch = appData.customers.filter(c => !c.isRetail && c.archived);
+      $id('archivedCustomers').innerHTML = arch.length ? `<div class="glass-card"><div class="section-title"><h2>پرونده‌های بایگانی‌شده (${fa(arch.length)})</h2></div>
+        ${arch.map(c => `<div class="stat-box" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span>${esc(c.name)}</span>
+          <button type="button" class="btn btn-success btn-sm" onclick="restoreCustomer(${c.id})">بازگردانی</button>
+        </div>`).join('')}</div>` : '';
+    }
+
+    function archiveCustomer(id) {
+      const c = appData.customers.find(x => x.id === id); if (!c) return;
+      if ((c.invoices.length + c.proformas.length) === 0) {
+        if (!confirm(`پرونده «${c.name}» حذف شود؟`)) return;
+        appData.customers = appData.customers.filter(x => x.id !== id);
+      } else {
+        if (!confirm(`پرونده «${c.name}» سند دارد؛ بایگانی شود تا سوابق مالی حفظ شوند؟`)) return;
+        c.archived = true;
+      }
+      saveData(); renderCustomers(); renderAccounting();
+    }
+    function restoreCustomer(id) {
+      const c = appData.customers.find(x => x.id === id); if (!c) return;
+      delete c.archived; saveData(); renderCustomers(); toast('پرونده بازگردانی شد');
+    }
+
+    function openCustomerModal(id) {
+      activeCustomerId = id;
+      const c = appData.customers.find(x => x.id === id); if (!c) return;
+      $id('modalCustTitle').textContent = `پرونده: ${c.name}`;
+      $id('modalCustDetails').textContent = `تلفن: ${c.phone || '—'} | آدرس: ${c.address || '—'} | ${appData.tierNames[c.tier]}`;
+      $id('custEditBox').classList.add('hidden');
+      renderCustomerInvoices();
+      $id('customerModal').classList.add('active');
+    }
+    function toggleCustEdit(force) {
+      const box = $id('custEditBox');
+      const show = force !== undefined ? force : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !show);
+      if (show) {
+        const c = appData.customers.find(x => x.id === activeCustomerId); if (!c) return;
+        $id('ceName').value = c.name; $id('cePhone').value = c.phone || '';
+        $id('ceTier').value = c.tier; $id('ceTgId').value = c.tgUserId || '';
+        $id('ceAddress').value = c.address || '';
+      }
+    }
+    function saveEditCustomer() {
+      const c = appData.customers.find(x => x.id === activeCustomerId); if (!c) return;
+      const nm = ($id('ceName').value || '').trim(); if (!nm) { toast('نام الزامی است'); return; }
+      c.name = nm; c.phone = ($id('cePhone').value || '').trim();
+      c.tier = $id('ceTier').value; c.tgUserId = numIn($id('ceTgId').value) || 0;
+      c.address = ($id('ceAddress').value || '').trim();
+      toggleCustEdit(false); saveData(); openCustomerModal(c.id); renderCustomers(); toast('مشخصات ذخیره شد');
+    }
+    function renderCustomerInvoices() {
+      const c = appData.customers.find(x => x.id === activeCustomerId); if (!c) return;
+      const f = $id('custInvoiceFilter').value;
+      const invs = c.invoices.filter(i => f === 'all' ? true : i.status === f);
+      $id('modalCustInvoicesList').innerHTML = invs.length ? invs.map(i => invoiceCardHTML(i, c, c.id, 'm', 'inv')).join('') : '<p class="hint">فاکتوری ثبت نشده است.</p>';
+      $id('modalCustProformas').innerHTML = c.proformas.length ? `<div style="font-weight:800;font-size:0.84rem;margin-bottom:8px;">پیش‌فاکتورها</div>` + c.proformas.map(p => invoiceCardHTML(p, c, c.id, 'm', 'pre')).join('') : '';
+    }
+
+    // ===== Leads (ویزیتوری) =====
+    const phOpen = (l) => !(PH_ST[l.status] || {}).closed;
+    const phDue = (l) => phOpen(l) && l.nextFu && l.nextFu <= dayStart(Date.now());
+    function phRel(ts) {
+      const n = Math.round((ts - dayStart(Date.now())) / DAY);
+      return n === 0 ? 'امروز' : n === 1 ? 'فردا' : n < 0 ? `${fa(-n)} روز گذشته` : `${fa(n)} روز دیگر`;
+    }
+    function addPhoneLead() {
+      const name = ($id('phName').value || '').trim(), phone = ($id('phPhone').value || '').trim();
+      if (!name && !phone) { toast('نام یا شماره تماس را وارد کنید'); return; }
+      appData.leads.unshift({
+        id: Date.now(), name: name || 'بدون نام', phone,
+        tier: $id('phTier').value, kind: $id('phKind').value,
+        address: ($id('phAddress').value || '').trim(), note: ($id('phNote').value || '').trim(),
+        created: Date.now(), status: 'new', nextFu: dayStart(Date.now()), calls: []
+      });
+      ['phName', 'phPhone', 'phAddress', 'phNote'].forEach(k => { $id(k).value = ''; });
+      saveData(); renderLeads(); toast('به لیست ویزیتوری اضافه شد');
+    }
+    function addBulkLeads() {
+      const lines = ($id('phBulk').value || '').split('\n').map(x => x.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(line => {
+        const m = enDigits(line).match(/(\+?\d[\d\s\-]{6,}\d)/);
+        const phone = m ? m[1].trim() : '';
+        const nm = line.replace(/[0-9۰-۹\s\-+]{7,}/, '').trim() || 'بدون نام';
+        appData.leads.unshift({
+          id: Date.now() + added, name: nm, phone, tier: $id('phTier').value,
+          kind: $id('phKind').value, address: '', note: '', created: Date.now(),
+          status: 'new', nextFu: dayStart(Date.now()), calls: []
+        });
+        added++;
+      });
+      $id('phBulk').value = '';
+      saveData(); renderLeads(); toast(`${fa(added)} مورد اضافه شد`);
+    }
+    function renderLeads() {
+      const L = appData.leads, q = ($id('phSearch').value || '').trim().toLowerCase();
+      const base = L.filter(l => phKindF === 'all' || l.kind === phKindF);
+      const due = base.filter(phDue).length, open = base.filter(phOpen).length;
+      const cnt = (k) => base.filter(l => l.status === k).length;
+      $id('phStats').innerHTML =
+        `<div class="stat-box" onclick="phFilter='due';renderLeads()" style="cursor:pointer;"><div class="label">پیگیری امروز</div><div class="val num" style="color:${due ? 'var(--danger)' : 'var(--success)'}">${fa(due)}</div></div>` +
+        `<div class="stat-box" onclick="phFilter='open';renderLeads()" style="cursor:pointer;"><div class="label">در جریان</div><div class="val num" style="color:var(--accent)">${fa(open)}</div></div>` +
+        `<div class="stat-box" onclick="phFilter='interested';renderLeads()" style="cursor:pointer;"><div class="label">علاقه‌مند</div><div class="val num" style="color:var(--success)">${fa(cnt('interested'))}</div></div>` +
+        `<div class="stat-box" onclick="phFilter='customer';renderLeads()" style="cursor:pointer;"><div class="label">مشتری شده</div><div class="val num" style="color:var(--success)">${fa(cnt('customer'))}</div></div>`;
+      $id('phKindChips').innerHTML = [['all', 'همه'], ['phone', 'تلفنی'], ['visit', 'حضوری']]
+        .map(([k, t]) => `<button type="button" class="btn btn-sm ${phKindF === k ? 'btn-primary' : ''}" onclick="phKindF='${k}';renderLeads()">${t}</button>`).join('');
+      $id('phChips').innerHTML = [['all', 'همه'], ['due', 'امروز'], ['open', 'در جریان'], ['interested', 'علاقه‌مند'], ['customer', 'مشتری شده']]
+        .map(([k, t]) => `<button type="button" class="btn btn-sm ${phFilter === k ? 'btn-primary' : ''}" onclick="phFilter='${k}';renderLeads()">${t}</button>`).join('');
+
+      let list = base.filter(l => phFilter === 'all' ? true : phFilter === 'due' ? phDue(l) : phFilter === 'open' ? phOpen(l) : l.status === phFilter);
+      if (q) list = list.filter(l => (l.name + ' ' + l.phone + ' ' + l.address + ' ' + l.note).toLowerCase().includes(q));
+      $id('phList').innerHTML = list.length ? list.map(l => {
+        const st = PH_ST[l.status] || PH_ST.new;
+        return `<div class="stat-box" style="margin-bottom:9px;border-inline-start:3px solid ${st.c};">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div><strong>${esc(l.name)}</strong> <span class="hint">${l.phone ? '— ' + esc(fa(l.phone)) : ''}</span></div>
+            <span class="badge" style="background:${st.c}25;color:${st.c};">${st.t}</span>
+          </div>
+          <div class="hint" style="margin-top:4px;">${l.kind === 'visit' ? 'حضوری' : 'تلفنی'} | ${esc(appData.tierNames[l.tier])}${l.nextFu && phOpen(l) ? ' | پیگیری: ' + phRel(l.nextFu) : ''}</div>
+          ${l.note ? `<div class="hint">${esc(l.note)}</div>` : ''}
+          <div class="btn-row" style="margin-top:8px;">
+            ${l.phone ? `<a class="btn btn-success btn-sm" style="text-decoration:none;" href="tel:${enDigits(l.phone).replace(/\D/g, '')}">تماس</a>` : ''}
+            <button type="button" class="btn btn-primary btn-sm" onclick="openLeadModal(${l.id})">ثبت نتیجه</button>
+            ${!l.customerId && l.tier !== 'retail' ? `<button type="button" class="btn btn-warning btn-sm" onclick="convertLead(${l.id})">تبدیل به مشتری</button>` : ''}
+            <button type="button" class="btn btn-danger btn-sm" onclick="delLead(${l.id})">حذف</button>
+          </div>
+        </div>`;
+      }).join('') : '<p class="hint">موردی برای نمایش وجود ندارد.</p>';
+
+      const dueAll = L.filter(phDue).length;
+      const nb = $id('phNavBadge');
+      nb.textContent = fa(dueAll);
+      nb.style.display = dueAll ? 'inline-flex' : 'none';
+    }
+
+    function openLeadModal(id) {
+      const l = appData.leads.find(x => x.id === id); if (!l) return;
+      leadModalState = { id, res: l.status === 'new' ? 'interested' : l.status };
+      $id('leadModalTitle').textContent = `ثبت نتیجه — ${l.name}`;
+      $id('leadModalBody').innerHTML = `
+        <label>نتیجه پیگیری</label>
+        <select id="lmRes" style="margin-bottom:10px;">${Object.keys(PH_ST).filter(k => k !== 'new').map(k => `<option value="${k}" ${k === leadModalState.res ? 'selected' : ''}>${PH_ST[k].t}</option>`).join('')}</select>
+        <label>تاریخ پیگیری بعدی</label>
+        <div style="margin-bottom:10px;">${jDateHTML('lmDate', dayStart(Date.now()) + 2 * DAY)}</div>
+        <input id="lmNote" placeholder="یادداشت پیگیری..." style="margin-bottom:10px;" />
+        <div class="btn-row"><button type="button" class="btn btn-success" onclick="saveLeadResult()">ذخیره</button><button type="button" class="btn" onclick="closeModal('leadModal')">انصراف</button></div>`;
+      $id('leadModal').classList.add('active');
+    }
+    function saveLeadResult() {
+      const l = appData.leads.find(x => x.id === leadModalState.id); if (!l) return;
+      const res = $id('lmRes').value, note = ($id('lmNote').value || '').trim();
+      l.status = res;
+      l.nextFu = PH_ST[res].closed ? 0 : jDateVal('lmDate');
+      l.calls.unshift({ id: Date.now(), ts: Date.now(), res, note });
+      if (note) l.note = note;
+      saveData(); closeModal('leadModal'); renderLeads(); toast('نتیجه پیگیری ثبت شد');
+    }
+    function convertLead(id) {
+      const l = appData.leads.find(x => x.id === id); if (!l) return;
+      const cid = Date.now();
+      appData.customers.unshift({ id: cid, name: l.name, phone: l.phone, address: l.address, tier: l.tier, invoices: [], proformas: [] });
+      l.customerId = cid; l.status = 'customer'; l.nextFu = 0;
+      saveData(); renderLeads(); renderCustomers(); toast('به پرونده مشتری تبدیل شد');
+    }
+    function delLead(id) {
+      if (!confirm('از لیست ویزیتوری حذف شود؟')) return;
+      appData.leads = appData.leads.filter(x => x.id !== id);
+      saveData(); renderLeads();
+    }
+
+    // ===== Accounting & Cheques =====
+    function allCheques() {
+      const out = [];
+      appData.customers.forEach(c => c.invoices.forEach(inv => (inv.payments || []).forEach((p, i) => {
+        if (p.method === 'cheque' && p.cheque) out.push({ rawC: c, c: shownCust(inv, c), inv, i, p });
+      })));
+      return out;
+    }
+
+    function renderAccounting() {
+      let totalSales = 0, unpaidCust = 0, totalCost = 0, netProfit = 0;
+      const tbody = $id('accountingCustomerBreakdown');
+      const rows = [];
+      appData.customers.forEach(c => {
+        let s = 0, cost = 0, prof = 0, unp = 0;
+        c.invoices.forEach(i => { s += i.totalSell; cost += i.totalBase; prof += i.profit; unp += docRemain(i); });
+        totalSales += s; unpaidCust += unp; totalCost += cost; netProfit += prof;
+        if (c.invoices.length) {
+          rows.push(`<tr>
+            <td style="font-weight:800;">${esc(c.name)}</td>
+            <td class="num">${fa(c.invoices.length)}</td>
+            <td class="num">${money(s)}</td>
+            <td class="num">${money(cost)}</td>
+            <td class="num" style="color:var(--success);font-weight:800;">${money(prof)}</td>
+            <td class="num" style="color:${unp > 0 ? 'var(--danger)' : 'var(--text-muted)'};font-weight:800;">${money(unp)}</td>
+            <td><button type="button" class="btn btn-sm" onclick="openAccountingReport('shop',${c.id})">گزارش</button></td>
+          </tr>`);
+        }
+      });
+      tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="7" class="hint">هنوز فروشی ثبت نشده است.</td></tr>';
+
+      const paidWs = appData.workshopPayments.reduce((a, p) => a + (Number(p.amount) || 0), 0);
+      $id('statTotalSales').textContent = money(totalSales) + ' تومان';
+      $id('statUnpaidCustomer').textContent = money(unpaidCust) + ' تومان';
+      $id('statWorkshopTotal').textContent = money(totalCost) + ' تومان';
+      $id('statNetProfit').textContent = money(netProfit) + ' تومان';
+      $id('statWorkshopDebt').textContent = money(totalCost) + ' تومان';
+      $id('statWorkshopPaid').textContent = money(paidWs) + ' تومان';
+      $id('statWorkshopRemain').textContent = money(totalCost - paidWs) + ' تومان';
+
+      $id('workshopPaymentsHistory').innerHTML = appData.workshopPayments.map(p => `
+        <div class="inv-line">
+          <span>${esc(p.date)} — ${esc(p.note) || 'پرداخت به کارگاه'}</span>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <strong class="num">${money(p.amount)} تومان</strong>
+            <button type="button" class="btn btn-danger btn-sm" style="min-height:26px;padding:2px 7px;" onclick="delWorkshopPayment(${p.id})">✕</button>
+          </span>
+        </div>`).join('');
+
+      renderInvoiceSearch();
+      renderAllInvoices();
+      renderCheques();
+    }
+
+    function addWorkshopPayment() {
+      const amount = numIn($id('workshopPayAmount').value);
+      if (amount <= 0) { toast('مبلغ پرداختی را وارد کنید'); return; }
+      appData.workshopPayments.unshift({ id: Date.now(), date: fmtDate(Date.now()), amount, note: ($id('workshopPayNote').value || '').trim() });
+      $id('workshopPayAmount').value = ''; $id('workshopPayNote').value = '';
+      saveData(); renderAccounting(); toast('پرداخت ثبت شد');
+    }
+    function delWorkshopPayment(id) {
+      if (!confirm('این پرداخت حذف شود؟')) return;
+      appData.workshopPayments = appData.workshopPayments.filter(p => p.id !== id);
+      saveData(); renderAccounting();
+    }
+
+    function renderInvoiceSearch(fromInput) {
+      const box = $id('invSearchResults');
+      const q = enDigits($id('invSearchInput').value).trim().toLowerCase();
+      if (!q) { box.innerHTML = ''; return; }
+      const matches = getAllInvoicesFlat().filter(x => String(x.inv.no).includes(q) || x.cust.name.toLowerCase().includes(q)).slice(0, 20);
+      if (fromInput && matches.length <= 2) matches.forEach(x => openInvoiceIds.add(x.inv.id));
+      box.innerHTML = matches.length ? matches.map(x => invoiceCardHTML(x.inv, x.cust, x.rawCustId, 's', 'inv')).join('') : '<p class="hint">فاکتوری پیدا نشد.</p>';
+    }
+
+    function renderAllInvoices() {
+      const f = $id('allInvFilter').value;
+      const list = getAllInvoicesFlat().filter(x => f === 'all' ? true : x.inv.status === f).slice(0, 80);
+      $id('allInvoicesList').innerHTML = list.length ? list.map(x => invoiceCardHTML(x.inv, x.cust, x.rawCustId, 'a', 'inv')).join('') : '<p class="hint">فاکتوری ثبت نشده است.</p>';
+    }
+
+    function renderCheques() {
+      const all = allCheques(), today = dayStart(Date.now());
+      const pend = all.filter(x => x.p.cheque.status === 'pending');
+      const week = pend.filter(x => x.p.cheque.due >= today && x.p.cheque.due <= today + 7 * DAY);
+      const over = pend.filter(x => x.p.cheque.due < today);
+      const bad = all.filter(x => x.p.cheque.status === 'bounced');
+      const sum = (l) => l.reduce((a, x) => a + x.p.amount, 0);
+      const bx = (t, l, col) => `<div class="stat-box"><div class="label">${t}</div><div class="val" style="color:${col}">${fa(l.length)} فقره</div><div class="hint num">${money(sum(l))} تومان</div></div>`;
+      $id('chqStats').innerHTML = bx('نزد من', pend, 'var(--warning)') + bx('۷ روز آینده', week, 'var(--accent)') + bx('سررسید گذشته', over, over.length ? 'var(--danger)' : 'var(--success)') + bx('برگشتی', bad, bad.length ? 'var(--danger)' : 'var(--success)');
+      $id('chqChips').innerHTML = [['all', 'همه'], ['pending', 'نزد من'], ['week', '۷ روز آینده'], ['over', 'گذشته'], ['cleared', 'وصول‌شده'], ['bounced', 'برگشتی']]
+        .map(([k, t]) => `<button type="button" class="btn btn-sm ${chqFilter === k ? 'btn-primary' : ''}" onclick="chqFilter='${k}';renderCheques()">${t}</button>`).join('');
+      const list = all.filter(x => chqFilter === 'all' ? true : chqFilter === 'week' ? week.includes(x) : chqFilter === 'over' ? over.includes(x) : x.p.cheque.status === chqFilter);
+      $id('chqList').innerHTML = list.length ? list.map(x => {
+        const ch = x.p.cheque, s = CHQ_ST[ch.status];
+        return `<div class="stat-box" style="margin-bottom:8px;border-inline-start:3px solid ${s.c};">
+          <div style="display:flex;justify-content:space-between;"><strong>${esc(x.c.name)}</strong><strong class="num">${money(x.p.amount)} تومان</strong></div>
+          <div class="hint">چک ${esc(fa(ch.no))} | فاکتور ${fa(x.inv.no)} | سررسید: ${fmtDate(ch.due)}${ch.bank ? ' | ' + esc(ch.bank) : ''}</div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <select style="min-height:36px;color:${s.c};" onchange="setChqStatus(${x.rawC.id},${x.inv.id},${x.i},this.value)">${Object.keys(CHQ_ST).map(k => `<option value="${k}" ${ch.status === k ? 'selected' : ''}>${CHQ_ST[k].t}</option>`).join('')}</select>
+            <button type="button" class="btn btn-sm" onclick="openPay(${x.rawC.id},${x.inv.id})">فاکتور</button>
+          </div>
+        </div>`;
+      }).join('') : '<p class="hint">چکی در این دسته وجود ندارد.</p>';
+    }
+    function setChqStatus(cid, iid, pi, v) {
+      const c = appData.customers.find(x => x.id === cid), d = c && c.invoices.find(x => x.id === iid);
+      if (!d) return;
+      d.payments[pi].cheque.status = v; syncDocStatus(d); saveData(); refreshAllDocs();
+    }
+
+    // ===== Settings, Assets & Frame Models =====
+    function updateAssetPreviews() {
+      $id('logoPrev').innerHTML = `<img src="${getLogoSrc()}" alt="لوگو" />`;
+      $id('stampPrev').innerHTML = appData.stampImg ? `<img src="${appData.stampImg}" alt="مهر" />` : '<span>ثبت نشده</span>';
+      $id('signPrev').innerHTML = appData.signImg ? `<img src="${appData.signImg}" alt="امضا" />` : '<span>ثبت نشده</span>';
+    }
+    function handleAssetUpload(ev, key) {
+      const f = ev.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * s));
+          c.height = Math.max(1, Math.round(img.naturalHeight * s));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          appData[key] = c.toDataURL('image/png');
+          saveData(); syncAllUI(); toast('تصویر ذخیره شد');
+        };
+        img.src = e.target.result;
+      };
+      rd.readAsDataURL(f); ev.target.value = '';
+    }
+    function resetDefaultLogo() { appData.brandLogo = ''; saveData(); syncAllUI(); toast('لوگوی اصلی یادورا فعال شد'); }
+    function removeAsset(key) { appData[key] = ''; saveData(); updateAssetPreviews(); }
+
+    function saveBrandAndSettings() {
+      appData.brandTitle = ($id('setBrandTitle').value || '').trim() || 'یادورا';
+      appData.brandSlogan = ($id('setBrandSlogan').value || '').trim() || 'هر خاطره، یک یادگار';
+      appData.brandSub = ($id('setBrandSub').value || '').trim();
+      appData.brandPhone = ($id('setBrandPhone').value || '').trim();
+      appData.brandAddress = ($id('setBrandAddress').value || '').trim();
+      appData.invoiceFooter = ($id('setInvoiceFooter').value || '').trim();
+      appData.bankCard = ($id('setBankCard').value || '').trim();
+      appData.bankHolder = ($id('setBankHolder').value || '').trim();
+      appData.bankAccount = ($id('setBankAccount').value || '').trim();
+      appData.bankSheba = ($id('setBankSheba').value || '').trim();
+      appData.showStampSign = !!$id('setShowStampSign').checked;
+      appData.showBankDefault = !!$id('setShowBankDefault').checked;
+      appData.tierNames = {
+        lab: ($id('tnLab').value || '').trim() || 'تعرفه عمده',
+        photo: ($id('tnPhoto').value || '').trim() || 'تعرفه همکار',
+        retail: ($id('tnRetail').value || '').trim() || 'تعرفه تکی'
+      };
+      appData.listNames = {
+        A: ($id('lblA').value || '').trim() || 'انواع قاب عکس',
+        B: ($id('lblB').value || '').trim() || 'چاپ عکس و شاسی'
+      };
+      saveData(); syncAllUI(); toast('تنظیمات یادورا ذخیره شد');
+    }
+
+    function renderFrameModelsAdmin() {
+      const box = $id('frameModelsAdminList'); if (!box) return;
+      box.innerHTML = appData.frameModels.map((m, i) => `
+        <div class="stat-box" style="margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:20px;height:20px;border-radius:6px;background:${esc(m.swatch || '#c8a165')};border:1px solid var(--card-border-strong);display:inline-block;"></span>
+            <strong>${esc(m.code)} — ${esc(m.name)}</strong>
+            <span class="hint">${esc(m.width || '')}${m.image ? ' | ' + esc(m.image) : ''}</span>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="delFrameModel(${i})">حذف</button>
+        </div>`).join('') || '<p class="hint">مدلی ثبت نشده است.</p>';
+    }
+    function addFrameModel() {
+      const code = ($id('fmCode').value || '').trim(), name = ($id('fmName').value || '').trim();
+      if (!code || !name) { toast('کد و نام مدل فریم را وارد کنید'); return; }
+      appData.frameModels.push({
+        code, name,
+        width: ($id('fmWidth').value || '').trim() || 'همه پهناها',
+        swatch: $id('fmSwatch').value || '#c8a165',
+        image: ($id('fmImage').value || '').trim()
+      });
+      ['fmCode', 'fmName', 'fmWidth', 'fmImage'].forEach(k => { $id(k).value = ''; });
+      saveData(); renderFrameModelsAdmin(); toast('مدل فریم اضافه شد');
+    }
+    function delFrameModel(i) { appData.frameModels.splice(i, 1); saveData(); renderFrameModelsAdmin(); }
+
+    // ===== JSON Backup, Restore & Secure catalog.json Export =====
+    function downloadBackupFile() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `yadora_data_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      toast('پشتیبان کامل yadora_data.json دانلود شد');
+    }
+
+    function downloadPublicCatalog() {
+      const catsA = [];
+      appData.frameCols.forEach((col, ci) => {
+        const items = [];
+        appData.frameRows23.forEach((row, ri) => {
+          const sz = String(row[col.sk] || '').trim();
+          if (!sz) return;
+          const prices = {
+            retail: effPrice(row, col.pk, 'retail'),
+            photo: effPrice(row, col.pk, 'photo'),
+            lab: effPrice(row, col.pk, 'lab')
+          };
+          if (prices.retail > 0 || prices.photo > 0 || prices.lab > 0) {
+            items.push({ id: `f_${ci}_${ri}`, size: sz, prices });
+          }
+        });
+        if (items.length) catsA.push({ id: `f${ci}`, name: col.name, items });
+      });
+
+      const catsB = [];
+      appData.photoCols.forEach((col, ci) => {
+        const items = [];
+        appData.photoRows.forEach((row, ri) => {
+          const sz = String(row.size || '').trim();
+          if (!sz) return;
+          const prices = {
+            retail: effPrice(row, col.k, 'retail'),
+            photo: effPrice(row, col.k, 'photo'),
+            lab: effPrice(row, col.k, 'lab')
+          };
+          if (prices.retail > 0 || prices.photo > 0 || prices.lab > 0) {
+            items.push({ id: `p_${ci}_${ri}`, size: sz, prices });
+          }
+        });
+        if (items.length) catsB.push({ id: `p${ci}`, name: col.name, items });
+      });
+
+      const catObj = {
+        version: 2,
+        updatedAt: fmtDate(Date.now()),
+        brandTitle: appData.brandTitle || 'یادورا',
+        brandEn: appData.brandEn || 'YADORA',
+        brandSlogan: appData.brandSlogan || 'هر خاطره، یک یادگار',
+        brandSub: appData.brandSub || 'تولیدی قاب عکس و چاپ عکس',
+        brandPhone: appData.brandPhone || '',
+        brandAddress: appData.brandAddress || '',
+        brandLogo: appData.brandLogo || '',
+        theme: appData.theme || 'dark',
+        palette: appData.palette || 'gold',
+        tierNames: appData.tierNames,
+        listNames: appData.listNames,
+        frameModels: appData.frameModels,
+        categoriesA: catsA,
+        categoriesB: catsB
+      };
+
+      const blob = new Blob([JSON.stringify(catObj, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'catalog.json';
+      a.click();
+      toast('فایل امن catalog.json برای آپلود در گیت‌هاب دانلود شد');
+    }
+
+    function restoreBackupFile(event) {
+      const f = event.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.customers)) throw new Error('invalid');
+          appData = Object.assign(getDefaultData(), parsed);
+          if (/بازار\s*گرد|bazaargard/i.test(String(appData.brandTitle || ''))) appData.brandTitle = 'یادورا';
+          normalizeData();
+          saveData();
+          syncAllUI();
+          toast('فایل پشتیبان با موفقیت بازیابی شد');
+        } catch (_) { toast('فایل JSON انتخاب‌شده معتبر نیست'); }
+        event.target.value = '';
+      };
+      rd.readAsText(f);
+    }
+
+    // ===== Official Yadora Document Rendering (PNG / PDF / Print) =====
+    function letterheadHTML() {
+      const contact = [];
+      if (appData.brandPhone) contact.push('تلفن: ' + esc(fa(appData.brandPhone)));
+      if (appData.brandAddress) contact.push('آدرس: ' + esc(appData.brandAddress));
+      return `
+        <div style="display:flex;align-items:center;gap:16px;border-bottom:3px solid #9a743b;padding-bottom:14px;margin-bottom:16px;">
+          <img src="${getLogoSrc()}" style="width:78px;height:78px;object-fit:contain;border-radius:10px;" />
+          <div style="flex:1;">
+            <div style="font-size:24px;font-weight:800;color:#17140f;">${esc(appData.brandTitle || 'یادورا')} <span style="font-size:13px;letter-spacing:2px;color:#9a743b;">${esc(appData.brandEn || 'YADORA')}</span></div>
+            <div style="font-size:13px;color:#6c6558;margin-top:2px;">${esc(appData.brandSlogan || 'هر خاطره، یک یادگار')} — ${esc(appData.brandSub || '')}</div>
+            ${contact.length ? `<div style="font-size:12.5px;color:#9a743b;font-weight:700;margin-top:4px;">${contact.join(' | ')}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function sheetShell(inner, width) {
+      return `<div dir="rtl" style="width:${width}px;background:#ffffff;color:#17140f;font-family:'Vazirmatn',Tahoma,sans-serif;padding:28px 32px;box-sizing:border-box;line-height:1.7;">${inner}</div>`;
+    }
+
+    async function renderToImage(html, width) {
+      const stage = $id('exportStage');
+      stage.innerHTML = html;
+      try { if (document.fonts) await document.fonts.ready; } catch (_) {}
+      await Promise.all([...stage.querySelectorAll('img')].map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; })));
+      await new Promise(r => setTimeout(r, 40));
+      const node = stage.firstElementChild;
+      if (typeof html2canvas === 'undefined') { stage.innerHTML = ''; throw new Error('html2canvas بارگذاری نشد'); }
+      try {
+        return await html2canvas(node, {
+          scale: 2, useCORS: true, backgroundColor: '#ffffff', width, windowWidth: width,
+          onclone: doc => { const s = doc.getElementById('exportStage'); s.style.left = '0'; s.style.visibility = 'visible'; }
+        });
+      } finally { stage.innerHTML = ''; }
+    }
+
+    function showImagePreview(canvas, fileName, title) {
+      canvas.toBlob(blob => {
+        if (!blob) { toast('ساخت تصویر ناموفق بود'); return; }
+        if (currentImage && currentImage.url) URL.revokeObjectURL(currentImage.url);
+        const url = URL.createObjectURL(blob);
+        currentImage = { blob, url, name: fileName };
+        $id('imgPreviewTitle').textContent = title;
+        $id('imgPreviewImg').src = url;
+        $id('imgPreviewModal').classList.add('active');
+      }, 'image/png');
+    }
+    function closeImagePreview() { closeModal('imgPreviewModal'); $id('imgPreviewImg').removeAttribute('src'); }
+    function saveCurrentImage() {
+      if (!currentImage) return;
+      const a = document.createElement('a'); a.href = currentImage.url; a.download = currentImage.name; a.click();
+    }
+    async function shareCurrentImage() {
+      if (!currentImage) return;
+      const f = new File([currentImage.blob], currentImage.name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ files: [f], title: currentImage.name }); return; } catch (_) {}
+      }
+      saveCurrentImage();
+    }
+    function printCurrentImage() {
+      document.body.classList.add('print-preview');
+      window.addEventListener('afterprint', () => document.body.classList.remove('print-preview'), { once: true });
+      setTimeout(() => window.print(), 120);
+    }
+
+    function buildPriceSheetHTML(cat, tier) {
+      const th = 'background:#17140f;color:#fff;padding:8px 6px;text-align:center;font-weight:800;font-size:13px;border:1px solid #3a3326;';
+      const tdS = 'padding:7px 6px;text-align:center;font-weight:800;font-size:13px;border:1px solid #e0d6bf;background:#f5f0e5;direction:ltr;';
+      const tdP = 'padding:7px 6px;text-align:center;font-weight:700;font-size:13px;border:1px solid #e0d6bf;color:#8a6a2c;';
+      let table = '';
+      if (cat === 'frames') {
+        const fc = appData.frameCols;
+        const rows = appData.frameRows23.filter(r => fc.some(c => r[c.sk] && effPrice(r, c.pk, tier) > 0));
+        table = `<table style="width:100%;border-collapse:collapse;">
+          <thead><tr>${fc.map(c => `<th style="${th}" colspan="2">${esc(c.name)}</th>`).join('')}</tr>
+          <tr>${fc.map(() => `<th style="${th}">سایز</th><th style="${th}">قیمت (تومان)</th>`).join('')}</tr></thead>
+          <tbody>${rows.map((r, i) => `<tr style="background:${i % 2 ? '#faf7f0' : '#fff'};">${fc.map(c => {
+            const s = r[c.sk], p = effPrice(r, c.pk, tier), ok = s && p > 0;
+            return `<td style="${tdS}">${ok ? fmtSize(s) : ''}</td><td style="${tdP}">${ok ? money(p) : ''}</td>`;
+          }).join('')}</tr>`).join('')}</tbody></table>`;
+      } else {
+        const pc = appData.photoCols;
+        const rows = appData.photoRows.filter(r => r.size && pc.some(c => effPrice(r, c.k, tier) > 0));
+        table = `<table style="width:100%;border-collapse:collapse;">
+          <thead><tr><th style="${th}">سایز</th>${pc.map(c => `<th style="${th}">${esc(c.name)} (تومان)</th>`).join('')}</tr></thead>
+          <tbody>${rows.map((r, i) => `<tr style="background:${i % 2 ? '#faf7f0' : '#fff'};"><td style="${tdS}">${fmtSize(r.size)}</td>${pc.map(c => {
+            const v = effPrice(r, c.k, tier);
+            return `<td style="${tdP}">${v > 0 ? money(v) : '—'}</td>`;
+          }).join('')}</tr>`).join('')}</tbody></table>`;
+      }
+      const tierLabel = tier === 'base' ? 'قیمت پایه' : appData.tierNames[tier];
+      return sheetShell(`${letterheadHTML()}
+        <div style="text-align:center;margin-bottom:14px;">
+          <div style="font-size:20px;font-weight:800;">${esc(cat === 'frames' ? appData.listNames.A : appData.listNames.B)}</div>
+          <div style="display:inline-block;margin-top:5px;padding:3px 14px;border-radius:999px;background:#f5f0e5;color:#8a6a2c;font-weight:800;font-size:13px;">${esc(tierLabel)} — تاریخ: ${fmtDate(Date.now())}</div>
+        </div>${table}
+        <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #a39d8c;text-align:center;font-size:12px;color:#6c6558;">${esc(appData.invoiceFooter || '')}</div>`, cat === 'frames' ? 960 : 820);
+    }
+
+    async function exportPriceListImage(cat = currentPriceCategory, tier = currentTierView) {
+      if (tier === 'base' && !confirm('این لیست «قیمت خرید پایه» است. با همین تعرفه عکس ساخته شود؟')) return;
+      toast('در حال ساخت تصویر لیست قیمت...', 30000);
+      try {
+        const w = cat === 'frames' ? 960 : 820;
+        const canvas = await renderToImage(buildPriceSheetHTML(cat, tier), w);
+        hideToast();
+        showImagePreview(canvas, `Yadora-Prices-${cat}-${tier}.png`, 'لیست قیمت یادورا');
+      } catch (e) { hideToast(); toast('خطا در ساخت تصویر: ' + e.message); }
+    }
+
+    function exportCustPriceList(cat) {
+      const c = appData.customers.find(x => x.id === activeCustomerId);
+      if (c) exportPriceListImage(cat, c.tier);
+    }
+
+    function buildInvoiceSheetHTML(inv, cust, kind) {
+      const pre = kind === 'pre', ps = payState(inv);
+      const hasD = inv.items.some(i => i.discPct > 0), hasN = inv.items.some(i => i.note);
+      const sub = inv.items.reduce((a, i) => a + i.totalSell, 0);
+      const th = 'background:#17140f;color:#fff;padding:8px 6px;text-align:center;font-weight:800;font-size:13px;border:1px solid #3a3326;';
+      const td = 'padding:7px 6px;text-align:center;font-size:13px;border:1px solid #e0d6bf;';
+      const meta = (l, v) => `<div style="flex:1;padding:8px 10px;border:1px solid #e0d6bf;border-radius:8px;background:#faf7f0;"><div style="font-size:11px;color:#8a8473;">${l}</div><div style="font-size:13.5px;font-weight:800;">${v}</div></div>`;
+      const bankBox = (pre || inv.showBank) && (appData.bankCard || appData.bankAccount)
+        ? `<div style="flex:1;border:2px solid #9a743b;border-radius:10px;padding:10px 12px;font-size:12.5px;background:#faf5e8;line-height:1.9;">
+            <div style="font-weight:800;color:#9a743b;">اطلاعات پرداخت</div>
+            ${appData.bankHolder ? `<div>به نام: <b>${esc(appData.bankHolder)}</b></div>` : ''}
+            ${appData.bankCard ? `<div>شماره کارت: <b dir="ltr">${esc(fa(appData.bankCard))}</b></div>` : ''}
+            ${appData.bankAccount ? `<div>شماره حساب: <b dir="ltr">${esc(fa(appData.bankAccount))}</b></div>` : ''}
+            ${appData.bankSheba ? `<div>شبا: <b dir="ltr">${esc(fa(appData.bankSheba))}</b></div>` : ''}
+          </div>` : '';
+      const stamps = appData.showStampSign && (appData.stampImg || appData.signImg)
+        ? `<div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px;">
+            ${appData.stampImg ? `<img src="${appData.stampImg}" style="max-height:90px;object-fit:contain;" />` : ''}
+            ${appData.signImg ? `<img src="${appData.signImg}" style="max-height:70px;object-fit:contain;" />` : ''}
+          </div>` : '';
+
+      return sheetShell(`${letterheadHTML()}
+        <div style="text-align:center;font-size:20px;font-weight:800;margin-bottom:12px;">${pre ? 'پیش‌فاکتور فروش' : 'فاکتور فروش'}</div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          ${meta('شماره سند', fa(inv.no))}${meta('تاریخ صدور', fmtDate(inv.id))}
+          ${meta('وضعیت', pre ? '<span style="color:#a68243;">پیش‌فاکتور</span>' : `<span style="color:${ps.color};">${ps.label}</span>`)}
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          ${meta('خریدار', esc(cust.name))}${meta('تلفن', cust.phone ? esc(fa(cust.phone)) : '—')}
+          ${meta('آدرس', cust.address ? esc(cust.address) : '—')}
+        </div>
+        <table style="width:100%;border-collapse:collapse;">
+          <thead><tr><th style="${th}">ردیف</th><th style="${th}">شرح کالا</th><th style="${th}">تعداد</th><th style="${th}">فی (تومان)</th>${hasD ? `<th style="${th}">تخفیف</th>` : ''}<th style="${th}">جمع (تومان)</th>${hasN ? `<th style="${th}">توضیحات</th>` : ''}</tr></thead>
+          <tbody>${inv.items.map((it, i) => `<tr style="background:${i % 2 ? '#faf7f0' : '#fff'};">
+            <td style="${td}">${fa(i + 1)}</td><td style="${td}text-align:right;font-weight:700;">${ttl(it.title)}</td>
+            <td style="${td}">${fa(it.qty)}</td><td style="${td}">${money(it.sellUnit)}</td>
+            ${hasD ? `<td style="${td}">${it.discPct > 0 ? fa(it.discPct) + '٪' : '—'}</td>` : ''}
+            <td style="${td}font-weight:800;">${money(it.totalSell)}</td>
+            ${hasN ? `<td style="${td}text-align:right;font-size:11.5px;">${esc(it.note || '')}</td>` : ''}
+          </tr>`).join('')}</tbody>
+        </table>
+        <div style="display:flex;gap:14px;margin-top:14px;align-items:flex-start;">
+          <div style="flex:1.2;">
+            <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+              <tr><td style="${td}background:#faf7f0;text-align:right;">جمع اقلام</td><td style="${td}text-align:left;font-weight:700;">${money(sub)} تومان</td></tr>
+              ${inv.discount > 0 ? `<tr><td style="${td}background:#faf7f0;text-align:right;">تخفیف کلی</td><td style="${td}text-align:left;color:#b4534a;font-weight:700;">− ${money(inv.discount)} تومان</td></tr>` : ''}
+              <tr style="background:#17140f;color:#fff;font-weight:800;"><td style="padding:8px 10px;text-align:right;">مبلغ قابل پرداخت</td><td style="padding:8px 10px;text-align:left;">${money(inv.totalSell)} تومان</td></tr>
+            </table>
+            <div style="margin-top:6px;font-size:12px;">به حروف: <strong>${numToFaWords(inv.totalSell)} تومان</strong></div>
+            ${inv.note ? `<div style="margin-top:4px;font-size:12px;color:#6c6558;">توضیحات: ${esc(inv.note)}</div>` : ''}
+          </div>
+          ${bankBox}
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:24px;text-align:center;font-size:12.5px;color:#6c6558;">
+          <div style="flex:1;">امضای خریدار</div>
+          <div style="flex:1;">مهر و امضای یادورا${stamps}</div>
+        </div>
+        <div style="margin-top:14px;padding-top:8px;border-top:2px solid #9a743b;text-align:center;font-size:12px;color:#6c6558;">${esc(appData.invoiceFooter || '')}</div>`, 794);
+    }
+
+    async function exportInvoiceImage(cid, id, kind = 'inv') {
+      const { c, d } = findDoc(cid, id, kind); if (!d) return;
+      toast('در حال ساخت تصویر فاکتور یادورا...', 30000);
+      try {
+        const canvas = await renderToImage(buildInvoiceSheetHTML(d, c, kind), 794);
+        hideToast();
+        showImagePreview(canvas, `Yadora-${kind === 'pre' ? 'Proforma' : 'Invoice'}-${d.no}.png`, `${kind === 'pre' ? 'پیش‌فاکتور' : 'فاکتور'} شماره ${fa(d.no)}`);
+      } catch (e) { hideToast(); toast('خطا در ساخت تصویر: ' + e.message); }
+    }
+
+    // ===== Accounting Reports (PDF / PNG / Print) =====
+    function openAccountingReport(kind, custId) {
+      const th = 'background:#f5f0e5;border:1px solid #9a743b;padding:6px;text-align:center;font-size:12px;font-weight:800;';
+      const td = 'border:1px solid #d4c9b2;padding:5px;text-align:center;font-size:12px;';
+      let body = '';
+      if (kind === 'shop') {
+        const c = appData.customers.find(x => x.id === custId); if (!c) return;
+        const sum = c.invoices.reduce((a, i) => a + i.totalSell, 0);
+        const rem = c.invoices.reduce((a, i) => a + docRemain(i), 0);
+        body = `<h3 style="margin:8px 0;">صورت‌حساب مشتری: ${esc(c.name)}</h3>
+          <table style="width:100%;border-collapse:collapse;"><thead><tr><th style="${th}">شماره</th><th style="${th}">تاریخ</th><th style="${th}">مبلغ</th><th style="${th}">مانده</th><th style="${th}">وضعیت</th></tr></thead>
+          <tbody>${c.invoices.map(i => `<tr><td style="${td}">${fa(i.no)}</td><td style="${td}">${fmtDate(i.id)}</td><td style="${td}">${money(i.totalSell)}</td><td style="${td}">${money(docRemain(i))}</td><td style="${td}">${payState(i).label}</td></tr>`).join('')}</tbody></table>
+          <div style="margin-top:10px;font-weight:800;">جمع فاکتورها: ${money(sum)} تومان | مانده بدهی: ${money(rem)} تومان</div>`;
+      } else if (kind === 'workshop') {
+        const totalCost = appData.customers.reduce((a, c) => a + c.invoices.reduce((x, i) => x + i.totalBase, 0), 0);
+        const paid = appData.workshopPayments.reduce((a, p) => a + p.amount, 0);
+        body = `<h3 style="margin:8px 0;">صورت‌حساب کارگاه / تأمین‌کننده</h3>
+          <p>کل بدهی پایه: <b>${money(totalCost)}</b> | پرداخت‌شده: <b>${money(paid)}</b> | مانده: <b>${money(totalCost - paid)} تومان</b></p>
+          <table style="width:100%;border-collapse:collapse;margin-top:8px;"><thead><tr><th style="${th}">تاریخ</th><th style="${th}">شرح</th><th style="${th}">مبلغ (تومان)</th></tr></thead>
+          <tbody>${appData.workshopPayments.map(p => `<tr><td style="${td}">${esc(p.date)}</td><td style="${td}">${esc(p.note || 'پرداخت')}</td><td style="${td}">${money(p.amount)}</td></tr>`).join('')}</tbody></table>`;
+      } else {
+        const all = getAllInvoicesFlat();
+        const totalSales = all.reduce((a, x) => a + x.inv.totalSell, 0);
+        const totalCost = all.reduce((a, x) => a + x.inv.totalBase, 0);
+        body = `<h3 style="margin:8px 0;">گزارش جامع حسابداری یادورا</h3>
+          <p>تعداد فاکتور: <b>${fa(all.length)}</b> | کل فروش: <b>${money(totalSales)}</b> | پایه: <b>${money(totalCost)}</b> | سود خالص: <b>${money(totalSales - totalCost)} تومان</b></p>
+          <table style="width:100%;border-collapse:collapse;margin-top:8px;"><thead><tr><th style="${th}">شماره</th><th style="${th}">تاریخ</th><th style="${th}">خریدار</th><th style="${th}">مبلغ</th><th style="${th}">وضعیت</th></tr></thead>
+          <tbody>${all.map(x => `<tr><td style="${td}">${fa(x.inv.no)}</td><td style="${td}">${fmtDate(x.inv.id)}</td><td style="${td}">${esc(x.cust.name)}</td><td style="${td}">${money(x.inv.totalSell)}</td><td style="${td}">${payState(x.inv).label}</td></tr>`).join('')}</tbody></table>`;
+      }
+
+      const fullHtml = sheetShell(`${letterheadHTML()}${body}`, 794);
+      rpt = { kind, html: fullHtml };
+      const area = $id('printReportArea');
+      area.innerHTML = `<div class="no-print" style="position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;padding:10px;background:#17140f;z-index:2;">
+        <button type="button" class="btn btn-success btn-sm" onclick="rptPdf()">دانلود PDF</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="rptImage()">خروجی عکس</button>
+        <button type="button" class="btn btn-sm" onclick="window.print()">چاپ</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="closePrintReport()">بستن</button>
+      </div><div style="padding:12px;background:#fff;color:#17140f;">${body}</div>`;
+      area.classList.add('screen-open');
+      document.body.classList.add('print-report');
+    }
+    function closePrintReport() {
+      const area = $id('printReportArea');
+      area.classList.remove('screen-open');
+      area.innerHTML = '';
+      document.body.classList.remove('print-report');
+    }
+    async function rptImage() {
+      toast('در حال ساخت عکس گزارش...', 30000);
+      try {
+        const c = await renderToImage(rpt.html, 794);
+        hideToast(); showImagePreview(c, `Yadora-Report-${rpt.kind}.png`, 'گزارش حسابداری یادورا');
+      } catch (e) { hideToast(); toast('خطا: ' + e.message); }
+    }
+    async function rptPdf() {
+      if (!window.jspdf) { toast('کتابخانه PDF بارگذاری نشد'); return; }
+      toast('در حال ساخت PDF...', 30000);
+      try {
+        const canvas = await renderToImage(rpt.html, 794);
+        const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+        const pw = 210, per = Math.floor(canvas.width * 297 / pw);
+        let y = 0, first = true;
+        while (y < canvas.height) {
+          const h = Math.min(per, canvas.height - y);
+          const c = document.createElement('canvas'); c.width = canvas.width; c.height = h;
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, h);
+          ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+          if (!first) pdf.addPage();
+          pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, h * pw / canvas.width);
+          first = false; y += h;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(pdf.output('blob'));
+        a.download = `Yadora-Report-${rpt.kind}.pdf`;
+        a.click();
+        hideToast();
+      } catch (e) { hideToast(); toast('خطا در ساخت PDF: ' + e.message); }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>
