@@ -21,12 +21,12 @@
   },
   "customerUi": {
     "announcementOn": true,
-    "announcementText": "سلام خوش قلب",
+    "announcementText": "سلام خوش قلب ، مرسی از اعتمادت",
     "brandStripDesc": "تولید مستقیم قاب عکس و چاپ باکیفیت در سایزها و مدل‌های متنوع",
     "checkoutHint": "زمان آماده سازی 2 الی 3 روز کاری می باشد",
     "showListA": true,
-    "showListB": false,
-    "showFrameModels": false,
+    "showListB": true,
+    "showFrameModels": true,
     "allowCustomOrders": true,
     "showContactCard": true,
     "enabledShips": [
