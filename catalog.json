@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updatedAt": "۱۴۰۵/۱۰/۰۳",
+  "updatedAt": "۱۴۰۵/۱۰/۰۴",
   "brandTitle": "یادورا",
   "brandEn": "YADORA",
   "brandSlogan": "هر خاطره، یک یادگار",
@@ -19,13 +19,28 @@
     "A": "انواع قاب عکس",
     "B": "چاپ عکس و شاسی"
   },
+  "customerUi": {
+    "announcementOn": true,
+    "announcementText": "سلام خوش قلب",
+    "brandStripDesc": "تولید مستقیم قاب عکس و چاپ باکیفیت در سایزها و مدل‌های متنوع",
+    "checkoutHint": "زمان آماده سازی 2 الی 3 روز کاری می باشد",
+    "showListA": true,
+    "showListB": false,
+    "showFrameModels": false,
+    "allowCustomOrders": true,
+    "showContactCard": true,
+    "enabledShips": [
+      "post",
+      "tipax"
+    ]
+  },
   "frameModels": [
     {
       "code": "Y-101",
       "name": "مشکی مات کلاسیک",
       "width": "همه پهناها",
       "swatch": "#1c1c1e",
-      "image": ""
+      "image": "frames/y-101.jpg"
     },
     {
       "code": "Y-102",
@@ -65,36 +80,36 @@
           "id": "f_0_0",
           "size": "16*21",
           "prices": {
-            "retail": 115000,
-            "photo": 95000,
-            "lab": 85000
+            "retail": 112000,
+            "photo": 96000,
+            "lab": 88000
           }
         },
         {
           "id": "f_0_1",
           "size": "20*30",
           "prices": {
-            "retail": 145000,
+            "retail": 143000,
             "photo": 122000,
-            "lab": 110000
+            "lab": 112000
           }
         },
         {
           "id": "f_0_2",
           "size": "30*40",
           "prices": {
-            "retail": 215000,
+            "retail": 213000,
             "photo": 182000,
-            "lab": 165000
+            "lab": 167000
           }
         },
         {
           "id": "f_0_3",
           "size": "40*60",
           "prices": {
-            "retail": 345000,
-            "photo": 292000,
-            "lab": 265000
+            "retail": 343000,
+            "photo": 294000,
+            "lab": 270000
           }
         }
       ]
@@ -107,27 +122,27 @@
           "id": "f_1_0",
           "size": "20*30",
           "prices": {
-            "retail": 190000,
+            "retail": 189000,
             "photo": 162000,
-            "lab": 145000
+            "lab": 149000
           }
         },
         {
           "id": "f_1_1",
           "size": "30*40",
           "prices": {
-            "retail": 285000,
+            "retail": 283000,
             "photo": 242000,
-            "lab": 220000
+            "lab": 222000
           }
         },
         {
           "id": "f_1_2",
           "size": "50*70",
           "prices": {
-            "retail": 520000,
-            "photo": 448000,
-            "lab": 410000
+            "retail": 521000,
+            "photo": 446000,
+            "lab": 409000
           }
         }
       ]
@@ -140,8 +155,8 @@
           "id": "f_2_0",
           "size": "40*60",
           "prices": {
-            "retail": 495000,
-            "photo": 425000,
+            "retail": 490000,
+            "photo": 420000,
             "lab": 385000
           }
         },
@@ -149,9 +164,9 @@
           "id": "f_2_1",
           "size": "50*70",
           "prices": {
-            "retail": 640000,
-            "photo": 550000,
-            "lab": 498000
+            "retail": 637000,
+            "photo": 546000,
+            "lab": 501000
           }
         },
         {
@@ -159,8 +174,8 @@
           "size": "70*100",
           "prices": {
             "retail": 980000,
-            "photo": 845000,
-            "lab": 765000
+            "photo": 840000,
+            "lab": 770000
           }
         }
       ]
@@ -175,36 +190,36 @@
           "id": "p_0_0",
           "size": "13*18",
           "prices": {
-            "retail": 35000,
-            "photo": 28000,
-            "lab": 24000
+            "retail": 34000,
+            "photo": 29000,
+            "lab": 26000
           }
         },
         {
           "id": "p_0_1",
           "size": "16*21",
           "prices": {
-            "retail": 48000,
-            "photo": 38000,
-            "lab": 33000
+            "retail": 46000,
+            "photo": 40000,
+            "lab": 36000
           }
         },
         {
           "id": "p_0_2",
           "size": "20*30",
           "prices": {
-            "retail": 75000,
-            "photo": 62000,
-            "lab": 55000
+            "retail": 74000,
+            "photo": 64000,
+            "lab": 58000
           }
         },
         {
           "id": "p_0_3",
           "size": "30*40",
           "prices": {
-            "retail": 135000,
-            "photo": 112000,
-            "lab": 98000
+            "retail": 133000,
+            "photo": 114000,
+            "lab": 105000
           }
         }
       ]
@@ -214,30 +229,30 @@
       "name": "چاپ سیلک",
       "items": [
         {
-          "id": "p_1_0",
+          "id": "p_1_1",
           "size": "16*21",
           "prices": {
-            "retail": 55000,
-            "photo": 44000,
-            "lab": 38000
-          }
-        },
-        {
-          "id": "p_1_1",
-          "size": "20*30",
-          "prices": {
-            "retail": 85000,
-            "photo": 70000,
-            "lab": 62000
+            "retail": 53000,
+            "photo": 46000,
+            "lab": 42000
           }
         },
         {
           "id": "p_1_2",
+          "size": "20*30",
+          "prices": {
+            "retail": 84000,
+            "photo": 72000,
+            "lab": 66000
+          }
+        },
+        {
+          "id": "p_1_3",
           "size": "30*40",
           "prices": {
-            "retail": 150000,
-            "photo": 125000,
-            "lab": 110000
+            "retail": 148000,
+            "photo": 127000,
+            "lab": 117000
           }
         }
       ]
@@ -247,50 +262,33 @@
       "name": "شاسی MDF",
       "items": [
         {
-          "id": "p_2_0",
+          "id": "p_2_2",
           "size": "20*30",
           "prices": {
-            "retail": 115000,
-            "photo": 95000,
-            "lab": 84000
+            "retail": 112000,
+            "photo": 96000,
+            "lab": 88000
           }
         },
         {
-          "id": "p_2_1",
+          "id": "p_2_3",
           "size": "30*40",
           "prices": {
-            "retail": 180000,
-            "photo": 152000,
-            "lab": 135000
+            "retail": 179000,
+            "photo": 154000,
+            "lab": 141000
           }
         },
         {
-          "id": "p_2_2",
+          "id": "p_2_4",
           "size": "40*60",
           "prices": {
-            "retail": 295000,
-            "photo": 248000,
-            "lab": 220000
+            "retail": 294000,
+            "photo": 252000,
+            "lab": 231000
           }
         }
       ]
     }
-  ],
-  "customerUi": {
-    "announcementOn": false,
-    "announcementText": "",
-    "brandStripDesc": "تولید مستقیم قاب عکس و چاپ باکیفیت در سایزها و مدل‌های متنوع",
-    "showListA": true,
-    "showListB": true,
-    "showFrameModels": true,
-    "allowCustomOrders": true,
-    "showContactCard": true,
-    "checkoutHint": "",
-    "enabledShips": [
-      "pickup",
-      "courier",
-      "post",
-      "tipax"
-    ]
-  }
+  ]
 }
