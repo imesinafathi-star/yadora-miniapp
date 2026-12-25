@@ -914,7 +914,7 @@
             <div><label>شاخه (Branch)</label><input type="text" id="ghBranch" class="num" placeholder="main" /></div>
           </div>
           <div style="margin-bottom:8px;">
-            <label>توکن دسترسی گیت‌هاب (Fine-grained Token با دسترسی Contents: Read &amp; Write)</label>
+            <label>توکن دسترسی گیت‌هاب (Fine-grained Personal Access Token با دسترسی Contents: Read &amp; Write)</label>
             <input type="password" id="ghToken" class="num" placeholder="github_pat_..." autocomplete="off" />
           </div>
           <div class="btn-row">
@@ -1435,7 +1435,7 @@
     let currentPriceCategory = 'frames';
     let currentTierView = 'base';
     let activeCustomerId = null;
-    let nf = { type: 'photo', custId: null, items: [], preTgUid: '', preBuyerName: '' };
+    let nf = { type: 'retail', custId: null, items: [], preTgUid: '', preBuyerName: '' };
     let pm = null;
     let de = null;
     let leadModalState = null;
@@ -1532,7 +1532,7 @@
       if (preUid) {
         const existing = appData.customers.find(c => !c.isRetail && !c.archived && String(c.tgUserId || '') === preUid);
         if (existing) {
-          nf = { type: existing.tier, custId: existing.id, items: [], preTgUid: preUid, preBuyerName: existing.name };
+          nf = { type: 'retail', custId: existing.id, items: [], preTgUid: preUid, preBuyerName: existing.name };
         } else {
           nf = { type: 'retail', custId: null, items: [], preTgUid: preUid, preBuyerName: preName };
         }
@@ -2025,7 +2025,7 @@
       const c = appData.customers.find(x => x.id === id);
       if (!c) return;
       closeModal('customerModal');
-      nf = { type: c.tier, custId: id, items: [], preTgUid: c.tgUserId || '', preBuyerName: c.name };
+      nf = { type: 'retail', custId: id, items: [], preTgUid: c.tgUserId || '', preBuyerName: c.name };
       openPage('invoice');
     }
 
@@ -2861,6 +2861,8 @@
       if (!showA && !showB) { showA = true; $id('uiShowListA').checked = true; }
 
       appData.customerUi = {
+        bannerImage: (appData.customerUi || {}).bannerImage || '',
+        theme: appData.theme,
         announcementOn: !!$id('uiAnnOn').checked,
         announcementText: ($id('uiAnnText').value || '').trim().slice(0, 180),
         brandStripDesc: ($id('uiStripDesc').value || '').trim().slice(0, 160),
@@ -3089,8 +3091,8 @@
           if (!sz) return;
           const prices = {
             retail: effPrice(row, col.pk, 'retail'),
-            photo: effPrice(row, col.pk, 'photo'),
-            lab: effPrice(row, col.pk, 'lab')
+            
+            lab: 0
           };
           if (prices.retail > 0 || prices.photo > 0 || prices.lab > 0) {
             items.push({ id: `f_${ci}_${ri}`, size: sz, prices });
@@ -3107,8 +3109,8 @@
           if (!sz) return;
           const prices = {
             retail: effPrice(row, col.k, 'retail'),
-            photo: effPrice(row, col.k, 'photo'),
-            lab: effPrice(row, col.k, 'lab')
+            
+            lab: 0
           };
           if (prices.retail > 0 || prices.photo > 0 || prices.lab > 0) {
             items.push({ id: `p_${ci}_${ri}`, size: sz, prices });
@@ -3163,6 +3165,7 @@
       statusEl.textContent = '⏳ در حال آماده‌سازی اطلاعات و عکس‌ها...';
 
       try {
+        // ۱. آپلود خودکار عکس‌های جدید مدل‌های فریم به پوشه frames/ در گیت‌هاب
         let uploadedCount = 0;
         for (let i = 0; i < appData.frameModels.length; i++) {
           const m = appData.frameModels[i];
@@ -3182,6 +3185,7 @@
           renderFrameModelsAdmin();
         }
 
+        // ۲. انتشار catalog.json امن روی گیت‌هاب
         statusEl.textContent = '⏳ در حال به‌روزرسانی catalog.json روی گیت‌هاب...';
         const catObj = buildPublicCatalogObject();
         const jsonBase64 = utf8ToBase64(JSON.stringify(catObj, null, 2));
@@ -3369,7 +3373,7 @@
       const th = 'background:#17140f;color:#fff;padding:8px 6px;text-align:center;font-weight:800;font-size:13px;border:1px solid #3a3326;';
       const td = 'padding:7px 6px;text-align:center;font-size:13px;border:1px solid #e0d6bf;';
       const meta = (l, v) => `<div style="flex:1;padding:8px 10px;border:1px solid #e0d6bf;border-radius:8px;background:#faf7f0;"><div style="font-size:11px;color:#8a8473;">${l}</div><div style="font-size:13.5px;font-weight:800;">${v}</div></div>`;
-      const bankBox = (pre || inv.showBank) && (appData.bankCard || appData.bankAccount)
+      const bankBox = (pre ? appData.showBankPre !== false : appData.showBankInv !== false) && (appData.bankCard || appData.bankAccount)
         ? `<div style="flex:1;border:2px solid #9a743b;border-radius:10px;padding:10px 12px;font-size:12.5px;background:#faf5e8;line-height:1.9;">
             <div style="font-weight:800;color:#9a743b;">اطلاعات پرداخت</div>
             ${appData.bankHolder ? `<div>به نام: <b>${esc(appData.bankHolder)}</b></div>` : ''}
@@ -3514,5 +3518,28 @@
 
     window.addEventListener('DOMContentLoaded', loadData);
   </script>
+<style>[data-page="customers"],[data-page="leads"],#page-customers,#page-leads,#pill-lab,#pill-photo,#nfTypePills,
+[onclick*="'workshop'"],[onclick*="'shops'"],.x-hide{display:none!important}</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
+  const hide=(id,sel)=>{const e=document.getElementById(id);if(e){const b=sel?e.closest(sel):e.closest('label')||e.parentElement;b&&b.classList.add('x-hide')}};
+  ['marginLab','marginPhoto'].forEach(i=>{const e=document.getElementById(i);e&&e.parentElement.classList.add('x-hide')});
+  ['statUnpaidCustomer','statWorkshopTotal'].forEach(i=>hide(i,'.stat-box'));
+  ['uiShowListA','uiShowModels','uiAllowCustom','nfShowBank','setShowBankDefault'].forEach(i=>hide(i));
+  document.querySelectorAll('#page-accounting h2').forEach(h=>{if(/تسویه|تفکیک|چک/.test(h.textContent))h.closest('.glass-card')?.classList.add('x-hide')});
+  appData.tierNames.retail='لیست فروش';
+  const box=document.getElementById('uiAnnOn').closest('.glass-card');
+  const d=document.createElement('div');
+  d.innerHTML='<label>عکس بنر بالای پنل مشتری</label><input type="file" id="bnFile" accept="image/*"><img id="bnPrev" style="max-width:100%"><button type="button" class="btn btn-danger btn-sm" id="bnDel">حذف بنر</button><label class="chk"><input type="checkbox" id="bkPre"> اطلاعات حساب روی پیش‌فاکتور</label><label class="chk"><input type="checkbox" id="bkInv"> اطلاعات حساب روی فاکتور</label>';
+  box.appendChild(d);
+  const $=i=>document.getElementById(i);
+  const show=()=>{const v=(appData.customerUi||{}).bannerImage||'';$('bnPrev').src=v;$('bnPrev').hidden=!v};
+  const set=v=>{appData.customerUi=Object.assign({},appData.customerUi,{bannerImage:v});saveData();show()};
+  $('bnFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,1200/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);set(c.toDataURL('image/jpeg',0.8));URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+  $('bnDel').onclick=()=>set('');
+  for(const [i,k] of [['bkPre','showBankPre'],['bkInv','showBankInv']]){$(i).checked=appData[k]!==false;$(i).onchange=e=>{appData[k]=e.target.checked;saveData()}}
+  show();
+},0));
+</script>
 </body>
 </html>
