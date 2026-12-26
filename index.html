@@ -26,8 +26,8 @@ function list(box,items,label,sel,pick){$(box).replaceChildren(...items.map(x=>{
 const price=x=>x.size.replace('*','×')+' — '+fa(x.prices.retail)+' تومان';
 function card(m){const sw=document.createElement('i');sw.style.background=m.swatch;let v=sw;if(m.image){v=new Image();v.src=m.image;v.onerror=()=>v.replaceWith(sw)}return [v,m.name]}
 function draw(){
- $('models').className='g';list('models',C.frameModels||[],card,S.m,m=>{S={m};$('wantPhoto').checked=false;draw()});
- [...$('models').children].forEach(b=>b.classList.add('m'));
+ $('models').className='g';list('models',(C.frameModels||[]).filter(m=>!m.off),card,S.m,m=>{S={m};$('wantPhoto').checked=false;draw()});
+ const shown=(C.frameModels||[]).filter(m=>!m.off);[...$('models').children].forEach((b,n)=>{b.classList.add('m');if(shown[n].soldOut){b.disabled=true;b.style.opacity=.45;b.append(' (ناموجود)')}});
  $('s2').hidden=!S.m;$('s3').hidden=$('s4').hidden=!S.f;
  if(S.m){const w=digits(S.m.width);const cat=(C.categoriesA||[]).filter(c=>!w||digits(c.name)===w);
   list('sizes',cat.flatMap(c=>c.items),price,S.f,f=>{S.f=f;draw()})}
