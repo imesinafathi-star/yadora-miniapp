@@ -4,14 +4,18 @@ body{font-family:Tahoma,sans-serif;background:#17140f;color:#f3ede1;margin:0;pad
 img{max-width:100%;border-radius:12px}section{background:#231f18;border-radius:14px;padding:12px;margin:10px 0}
 h1,h3{margin:4px 0;color:#d4af6a}button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid #6b5a38;background:#2d281f;color:inherit;padding:9px;box-sizing:border-box}
 input,select,textarea{width:100%;margin:4px 0}.g{display:flex;flex-wrap:wrap;gap:8px}.on{background:#9a743b;color:#fff}
-.m{width:96px}.m i{display:block;height:64px;border-radius:8px}.m img{height:64px;object-fit:cover}.main{width:100%;background:#9a743b}[hidden]{display:none}
+.m{width:96px}.m i{display:block;height:64px;border-radius:8px}.m img{height:64px;object-fit:cover}.main{width:100%;background:#9a743b}[hidden]{display:none!important}
+#models{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{padding:8px;text-align:right}.card img,.card i{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#eee9df;border-radius:8px}
+#page{position:fixed;inset:0;overflow:auto;background:#17140f;padding:12px;z-index:9}#big img,#big i{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px}
 </style></head><body>
 <img id="banner" hidden alt=""><h1 id="title">یادورا</h1><div id="note" hidden></div>
-<section><h3>۱. مدل قاب</h3><div id="models" class="g"></div></section>
-<section id="s2" hidden><h3>۲. سایز قاب</h3><div id="sizes" class="g"></div></section>
-<section id="s3" hidden><label><input type="checkbox" id="wantPhoto" style="width:auto"> عکس هم می‌خواهم</label>
-<div id="ph" hidden><h3>۳. نوع چاپ</h3><div id="types" class="g"></div><div id="ps" hidden><h3>۴. سایز عکس</h3><div id="psizes" class="g"></div></div></div></section>
-<section id="s4" hidden><h3>ثبت سفارش</h3><div id="sum"></div><input id="qty" type="number" min="1" value="1" aria-label="تعداد">
+<div id="widths" class="g"></div><div id="models" style="margin-top:10px"></div>
+<div id="page" hidden><button id="back">→ بازگشت</button><div id="big"></div><h3 id="ptitle"></h3>
+<section><h3>سایز</h3><div id="sizes" class="g"></div></section>
+<section id="photoBox"><label><input type="checkbox" id="wantPhoto" style="width:auto"> چاپ عکس هم می‌خواهم</label>
+<div id="ph" hidden><h3>نوع چاپ</h3><div id="types" class="g"></div><div id="ps" hidden><h3>سایز عکس</h3><div id="psizes" class="g"></div></div></div></section>
+<section>تعداد<input id="qty" type="number" min="1" value="1"><div id="sum"></div><button class="main" id="add">افزودن به سبد خرید</button><p id="perr" role="alert"></p></section></div>
+<section id="s4" hidden><h3>سبد خرید</h3><div id="cart"></div><b id="total"></b>
 <input id="name" placeholder="نام و نام خانوادگی"><input id="phone" type="tel" placeholder="شماره تماس"><select id="ship"></select>
 <textarea id="addr" placeholder="آدرس"></textarea><textarea id="onote" maxlength="240" placeholder="توضیحات"></textarea><div id="hint"></div><button class="main" id="send">ثبت سفارش</button></section>
 <section><details><summary>درخواست خرید عمده</summary><input id="wn" placeholder="نام"><input id="wp" type="tel" placeholder="شماره تماس"><textarea id="wm" maxlength="600" placeholder="پیام شما"></textarea><button class="main" id="wsend">ارسال درخواست</button></details></section>
@@ -24,35 +28,56 @@ const SHIPS={pickup:'تحویل حضوری',courier:'پیک',post:'پست',tipax
 let C={},S={};
 function list(box,items,label,sel,pick){$(box).replaceChildren(...items.map(x=>{const b=document.createElement('button');b.append(...[].concat(label(x)));if(x===sel)b.className='on';b.onclick=()=>pick(x);return b}))}
 const price=x=>x.size.replace('*','×')+' — '+fa(x.prices.retail)+' تومان';
-function card(m){const sw=document.createElement('i');sw.style.background=m.swatch;let v=sw;if(m.image){v=new Image();v.src=m.image;v.onerror=()=>v.replaceWith(sw)}return [v,m.name]}
+function pic(m){const sw=document.createElement('i');sw.style.background=m.swatch;if(!m.image)return sw;const v=new Image();v.loading='lazy';v.src=m.image;v.onerror=()=>v.replaceWith(sw);return v}
+const el=(t,x)=>Object.assign(document.createElement(t),{textContent:x});
+const sizesOf=m=>(C.categoriesA||[]).filter(c=>digits(c.name)===digits(m.width)).flatMap(c=>c.items);
+let cart=[];
+function card(m){const sz=sizesOf(m),a=[pic(m),el('b',m.code),el('div',m.name),el('small',m.soldOut?'ناموجود':sz.length?'از '+fa(Math.min(...sz.map(x=>x.prices.retail)))+' تومان':'')];return a}
 function draw(){
- $('models').className='g';list('models',(C.frameModels||[]).filter(m=>!m.off),card,S.m,m=>{S={m};$('wantPhoto').checked=false;draw()});
- const shown=(C.frameModels||[]).filter(m=>!m.off);[...$('models').children].forEach((b,n)=>{b.classList.add('m');if(shown[n].soldOut){b.disabled=true;b.style.opacity=.45;b.append(' (ناموجود)')}});
- $('s2').hidden=!S.m;$('s3').hidden=$('s4').hidden=!S.f;
- if(S.m){const w=digits(S.m.width);const cat=(C.categoriesA||[]).filter(c=>!w||digits(c.name)===w);
-  list('sizes',cat.flatMap(c=>c.items),price,S.f,f=>{S.f=f;draw()})}
- const on=$('wantPhoto').checked;$('ph').hidden=!on;$('ps').hidden=!S.t;
- list('types',C.categoriesB||[],c=>c.name,S.t,t=>{S.t=t;S.p=null;draw()});
- if(S.t)list('psizes',S.t.items,price,S.p,p=>{S.p=p;draw()});
- if(S.f){const q=Math.max(1,+$('qty').value||1),sum=S.f.prices.retail+(on&&S.p?S.p.prices.retail:0);$('sum').textContent='جمع: '+fa(sum*q)+' تومان'}
+ const all=(C.frameModels||[]).filter(m=>!m.off),ws=[...new Set(all.map(m=>digits(m.width)))].sort();
+ if(!S.w)S.w=ws[0];
+ list('widths',ws,w=>'پروفیل '+fa(w)+' سانتی',S.w,w=>{S={w};draw()});
+ const shown=all.filter(m=>digits(m.width)===S.w).sort((a,b)=>a.code.localeCompare(b.code));
+ list('models',shown,card,null,open);
+ [...$('models').children].forEach((b,n)=>{b.className='card';if(shown[n].soldOut){b.disabled=true;b.style.opacity=.45}});
 }
+function open(m){S={w:S.w,m};$('wantPhoto').checked=false;$('qty').value=1;$('perr').textContent='';$('big').replaceChildren(pic(m));$('ptitle').textContent=m.code+' — '+m.name;
+ $('page').hidden=false;$('page').scrollTop=0;document.body.style.overflow='hidden';tg&&tg.BackButton&&tg.BackButton.show();detail()}
+function close(){$('page').hidden=true;document.body.style.overflow='';tg&&tg.BackButton&&tg.BackButton.hide()}
+function unit(){return (S.f?S.f.prices.retail:0)+($('wantPhoto').checked&&S.p?S.p.prices.retail:0)}
+const qty=()=>Math.max(1,Math.floor(+$('qty').value)||1);
+function detail(){
+ list('sizes',sizesOf(S.m),price,S.f,f=>{S.f=f;detail()});
+ const on=$('wantPhoto').checked;$('ph').hidden=!on;$('ps').hidden=!S.t;
+ list('types',C.categoriesB||[],c=>c.name,S.t,t=>{S.t=t;S.p=null;detail()});
+ if(S.t)list('psizes',S.t.items,price,S.p,p=>{S.p=p;detail()});
+ $('sum').textContent=S.f?'قیمت: '+fa(unit()*qty())+' تومان':''}
+function basket(){$('s4').hidden=!cart.length;
+ $('cart').replaceChildren(...cart.map((c,i)=>{const d=el('div',c.label+' × '+fa(c.q)+' — '+fa(c.price*c.q)+' تومان '),x=el('button','حذف');x.onclick=()=>{cart.splice(i,1);basket()};d.append(x);return d}));
+ $('total').textContent='جمع کل: '+fa(cart.reduce((a,c)=>a+c.price*c.q,0))+' تومان'}
+$('back').onclick=close;tg&&tg.BackButton&&tg.BackButton.onClick(close);
+$('add').onclick=()=>{const on=$('wantPhoto').checked,q=qty();
+ if(!S.f)return $('perr').textContent='سایز قاب را انتخاب کنید';
+ if(on&&!S.p)return $('perr').textContent='نوع و سایز عکس را انتخاب کنید';
+ const items=[{id:S.f.id,q,n:S.m.code+' '+S.m.name}];if(on)items.push({id:S.p.id,q,n:S.m.code});
+ if(cart.flatMap(c=>c.items).length+items.length>25)return $('perr').textContent='سبد خرید پر است';
+ cart.push({label:S.m.code+' | '+S.f.size.replace('*','×')+(on?' + عکس '+S.p.size.replace('*','×'):''),price:unit(),q,items});close();basket();$('s4').scrollIntoView()};
 function send(o){const j=JSON.stringify(o);if(new TextEncoder().encode(j).length>4096)return $('err').textContent='متن خیلی طولانی است';
  try{tg.sendData(j)}catch(e){$('err').textContent='این صفحه را از دکمه پایین چت بات باز کنید'}}
-$('wantPhoto').onchange=()=>{S.t=S.p=null;draw()};$('qty').oninput=draw;
-$('send').onclick=()=>{const q=Math.max(1,+$('qty').value||1),ship=$('ship').value,on=$('wantPhoto').checked;
- if(on&&!S.p)return $('err').textContent='نوع و سایز عکس را انتخاب کنید';
+$('wantPhoto').onchange=()=>{S.t=S.p=null;detail()};$('qty').oninput=detail;
+$('send').onclick=()=>{const ship=$('ship').value;
+ if(!cart.length)return;
  if(!$('name').value.trim()||digits($('phone').value).length<10)return $('err').textContent='نام و شماره تماس را کامل وارد کنید';
  if(ship!=='pickup'&&$('addr').value.trim().length<6)return $('err').textContent='آدرس را وارد کنید';
- const items=[{id:S.f.id,q,n:S.m.code+' '+S.m.name}];if(on)items.push({id:S.p.id,q,n:''});
- send({action:'new_order',tier:'retail',items,name:$('name').value,phone:digits($('phone').value),ship,addr:$('addr').value,note:$('onote').value})};
+ send({action:'new_order',tier:'retail',items:cart.flatMap(c=>c.items),name:$('name').value,phone:digits($('phone').value),ship,addr:$('addr').value,note:$('onote').value})};
 $('wsend').onclick=()=>{if(!$('wn').value.trim()||digits($('wp').value).length<10)return $('err').textContent='نام و شماره تماس را وارد کنید';
  send({action:'wholesale',name:$('wn').value,phone:digits($('wp').value),msg:$('wm').value})};
 fetch('./catalog.json?v='+Date.now()).then(r=>r.json()).then(d=>{C=d;const u=d.customerUi||{};
  $('title').textContent=d.brandTitle||'یادورا';
- if(d.theme==='light')document.head.insertAdjacentHTML('beforeend','<style>body{background:#faf7f0;color:#222}section,button,input,select,textarea{background:#fff}</style>');
+ if(d.theme==='light')document.head.insertAdjacentHTML('beforeend','<style>body,#page{background:#faf7f0;color:#222}section,button,input,select,textarea{background:#fff}</style>');
  if(/^data:image\//.test(d.brandLogo||'')){const l=new Image();l.src=d.brandLogo;l.width=80;$('title').before(l)}
  if(u.brandStripDesc)$('title').after(Object.assign(document.createElement('p'),{textContent:u.brandStripDesc}));
- if(u.showListB===false)$('wantPhoto').parentElement.hidden=true;
+ if(u.showListB===false)$('photoBox').hidden=true;
  if(u.bannerImage){$('banner').src=u.bannerImage;$('banner').hidden=false}
  if(u.announcementOn&&u.announcementText){$('note').textContent=u.announcementText;$('note').hidden=false}
  $('hint').textContent=u.checkoutHint||'';
