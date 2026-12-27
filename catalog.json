@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updatedAt": "۱۴۰۵/۱۰/۰۳",
   "brandTitle": "یادورا",
   "brandEn": "YADORA",
@@ -25,245 +25,280 @@
       "name": "طلایی منبت کلاسیک",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#b89050",
-      "image": "frames/y501.jpg"
+      "image": "frames/y501.jpg",
+      "active": true
     },
     {
       "code": "Y-502",
       "name": "نقره‌ای براق موج‌دار",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#c0c5ce",
-      "image": "frames/y502.jpg"
+      "image": "frames/y502.jpg",
+      "active": true
     },
     {
       "code": "Y-503",
       "name": "طلایی براق موج‌دار",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#d4af37",
-      "image": "frames/y503.jpg"
+      "image": "frames/y503.jpg",
+      "active": true
     },
     {
       "code": "Y-504",
       "name": "مشکی براق موج‌دار",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#1c1c1e",
-      "image": "frames/y504.jpg"
+      "image": "frames/y504.jpg",
+      "active": true
     },
     {
       "code": "Y-505",
       "name": "چوب قهوه‌ای موج‌دار",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#5c3a21",
-      "image": "frames/y505.jpg"
+      "image": "frames/y505.jpg",
+      "active": true
     },
     {
       "code": "Y-506",
       "name": "نقره‌ای مات گود",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#8e9299",
-      "image": "frames/y506.jpg"
+      "image": "frames/y506.jpg",
+      "active": true
     },
     {
       "code": "Y-507",
       "name": "مشکی مات گود",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#141416",
-      "image": "frames/y507.jpg"
+      "image": "frames/y507.jpg",
+      "active": true
     },
     {
       "code": "Y-508",
       "name": "سفید مات ساده",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#f5f3ee",
-      "image": "frames/y508.jpg"
+      "image": "frames/y508.jpg",
+      "active": true
     },
     {
       "code": "Y-509",
       "name": "مشکی طلایی نگین‌دار",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#3a2d1d",
-      "image": "frames/y509.jpg"
+      "image": "frames/y509.jpg",
+      "active": true
     },
     {
       "code": "Y-510",
       "name": "سفید نقره‌ای ورساچه",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#dcdde1",
-      "image": "frames/y510.jpg"
+      "image": "frames/y510.jpg",
+      "active": true
     },
     {
       "code": "Y-511",
       "name": "مشکی طلایی گل‌برجسته",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#7a5c28",
-      "image": "frames/y511.jpg"
+      "image": "frames/y511.jpg",
+      "active": true
     },
     {
       "code": "Y-512",
       "name": "کرم پتینه طلایی",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#e3d6b8",
-      "image": "frames/y512.jpg"
+      "image": "frames/y512.jpg",
+      "active": true
     },
     {
       "code": "Y-513",
       "name": "قهوه‌ای سوخته نوار طلایی",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#3b2314",
-      "image": "frames/y513.jpg"
+      "image": "frames/y513.jpg",
+      "active": true
     },
     {
       "code": "Y-514",
       "name": "سفید صدفی نوار نقره‌ای",
       "width": "پروفیل ۵ سانتی",
       "swatch": "#eae8e3",
-      "image": "frames/y514.jpg"
+      "image": "frames/y514.jpg",
+      "active": true
     },
     {
       "code": "Y-301",
       "name": "سفید ساده مات",
       "width": "پروفیل ۳ سانتی",
       "swatch": "#f4f4f2",
-      "image": "frames/y301.jpg"
+      "image": "frames/y301.jpg",
+      "active": true
     },
     {
       "code": "Y-302",
       "name": "مشکی طلایی منبت",
       "width": "پروفیل ۳ سانتی",
       "swatch": "#4a3820",
-      "image": "frames/y302.jpg"
+      "image": "frames/y302.jpg",
+      "active": true
     },
     {
       "code": "Y-303",
       "name": "مشکی مات ساده",
       "width": "پروفیل ۳ سانتی",
       "swatch": "#1e1e20",
-      "image": "frames/y303.jpg"
+      "image": "frames/y303.jpg",
+      "active": true
     },
     {
       "code": "Y-304",
       "name": "چوب گردویی روشن",
       "width": "پروفیل ۳ سانتی",
       "swatch": "#7b4b2a",
-      "image": "frames/y304.jpg"
+      "image": "frames/y304.jpg",
+      "active": true
     },
     {
       "code": "Y-305",
       "name": "طوسی بافت‌دار",
       "width": "پروفیل ۳ سانتی",
       "swatch": "#c5c7c9",
-      "image": "frames/y305.jpg"
+      "image": "frames/y305.jpg",
+      "active": true
     },
     {
       "code": "Y-306",
       "name": "چوب قهوه‌ای تیره",
       "width": "پروفیل ۳ سانتی",
       "swatch": "#4a2e1d",
-      "image": "frames/y306.jpg"
+      "image": "frames/y306.jpg",
+      "active": true
     },
     {
       "code": "Y-307",
       "name": "چوب فندقی خط طلایی",
       "width": "پروفیل ۳ سانتی",
       "swatch": "#52301a",
-      "image": "frames/y307.jpg"
+      "image": "frames/y307.jpg",
+      "active": true
     },
     {
       "code": "Y-308",
       "name": "چوب راش روشن",
       "width": "پروفیل ۳ سانتی",
       "swatch": "#c89f72",
-      "image": "frames/y308.jpg"
+      "image": "frames/y308.jpg",
+      "active": true
     },
     {
       "code": "Y-309",
       "name": "چوب ونگه تیره",
       "width": "پروفیل ۳ سانتی",
       "swatch": "#332218",
-      "image": "frames/y309.jpg"
+      "image": "frames/y309.jpg",
+      "active": true
     },
     {
       "code": "Y-201",
       "name": "مشکی طلایی ظریف",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#4d3a1e",
-      "image": "frames/y201.jpg"
+      "image": "frames/y201.jpg",
+      "active": true
     },
     {
       "code": "Y-202",
       "name": "سفید براق ظریف",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#f7f7f5",
-      "image": "frames/y202.jpg"
+      "image": "frames/y202.jpg",
+      "active": true
     },
     {
       "code": "Y-203",
       "name": "طلایی پتینه بافت‌دار",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#b59449",
-      "image": "frames/y203.jpg"
+      "image": "frames/y203.jpg",
+      "active": true
     },
     {
       "code": "Y-204",
       "name": "طرح موزاییک قهوه‌ای",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#5c3d2e",
-      "image": "frames/y204.jpg"
+      "image": "frames/y204.jpg",
+      "active": true
     },
     {
       "code": "Y-205",
       "name": "مشکی شیاردار (راه‌راه)",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#222326",
-      "image": "frames/y205.jpg"
+      "image": "frames/y205.jpg",
+      "active": true
     },
     {
       "code": "Y-206",
       "name": "سفید براق ساده",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#ffffff",
-      "image": "frames/y206.jpg"
+      "image": "frames/y206.jpg",
+      "active": true
     },
     {
       "code": "Y-207",
       "name": "مشکی براق ساده",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#151517",
-      "image": "frames/y207.jpg"
+      "image": "frames/y207.jpg",
+      "active": true
     },
     {
       "code": "Y-208",
       "name": "قهوه‌ای تیره ظریف",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#3a2820",
-      "image": "frames/y208.jpg"
+      "image": "frames/y208.jpg",
+      "active": true
     },
     {
       "code": "Y-209",
       "name": "چوب گردویی ظریف",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#6b4226",
-      "image": "frames/y209.jpg"
+      "image": "frames/y209.jpg",
+      "active": true
     },
     {
       "code": "Y-210",
       "name": "صورتی پاستلی",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#e8a5a8",
-      "image": "frames/y210.jpg"
+      "image": "frames/y210.jpg",
+      "active": true
     },
     {
       "code": "Y-211",
       "name": "آبی نعنایی (تیفانی)",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#b8d4cf",
-      "image": "frames/y211.jpg"
+      "image": "frames/y211.jpg",
+      "active": true
     },
     {
       "code": "Y-212",
       "name": "طلایی کهنه ظریف",
       "width": "پروفیل ۲ سانتی",
       "swatch": "#8a7038",
-      "image": "frames/y212.jpg"
+      "image": "frames/y212.jpg",
+      "active": true
     }
   ],
   "categoriesA": [
@@ -501,6 +536,26 @@
       "courier",
       "post",
       "tipax"
-    ]
+    ],
+    "defaultWidth": "2",
+    "enabledWidths": [
+      "2",
+      "3",
+      "5"
+    ],
+    "allowMatchingPrint": true,
+    "allowPhotoUpload": true,
+    "requirePhotoUpload": false,
+    "orientOptions": [
+      "عمودی",
+      "افقی"
+    ],
+    "matOptions": [
+      "بدون پاسپارتو",
+      "پاسپارتو سفید",
+      "پاسپارتو مشکی"
+    ],
+    "showNoteInput": true,
+    "notePlaceholder": "توضیح دلخواه (مثلاً شیشه مات، آویز، پایه رومیزی...)"
   }
 }

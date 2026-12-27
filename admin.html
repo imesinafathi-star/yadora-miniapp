@@ -926,11 +926,14 @@
         </details>
       </div>
 
-      <!-- کارت ۲: ویرایشگر بصری ظاهر و امکانات پنل مشتری -->
+      <!-- کارت ۲: ویرایشگر کامل ظاهر، کارت فریم، چاپ هم‌سایز و امکانات پنل مشتری -->
       <div class="glass-card">
         <div class="section-title">
-          <h2>ویرایشگر ظاهر، بنر و امکانات پنل مشتری</h2>
-          <button type="button" class="btn btn-primary btn-sm" onclick="saveCustomerUiSettings()">ذخیره تنظیمات پنل مشتری</button>
+          <h2>کنترل کامل بخش‌های پنل مشتری</h2>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" onclick="syncFromLiveCatalog()">دریافت وضعیت فعلی از سایت</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveCustomerUiSettings()">ذخیره تنظیمات</button>
+          </div>
         </div>
 
         <div style="margin-bottom:10px;">
@@ -938,7 +941,7 @@
           <input type="text" id="uiAnnText" placeholder="مثلاً: ارسال رایگان برای سفارش‌های بالای ۲ میلیون تومان" />
         </div>
 
-        <div class="grid-2" style="margin-bottom:10px;">
+        <div class="grid-2" style="margin-bottom:12px;">
           <div>
             <label>توضیح کوتاه زیر شعار یادورا</label>
             <input type="text" id="uiStripDesc" placeholder="تولید مستقیم قاب عکس و چاپ باکیفیت در سایزها و مدل‌های متنوع" />
@@ -949,10 +952,50 @@
           </div>
         </div>
 
-        <label style="margin-bottom:6px;">بخش‌های فعال در پنل مشتری:</label>
+        <label style="margin-bottom:6px;">تب‌های پروفیل فعال و تب پیش‌فرض در صفحه اول قاب‌ها:</label>
+        <div class="grid-2" style="margin-bottom:12px;align-items:center;">
+          <div class="btn-row">
+            <label class="chk"><input type="checkbox" id="uiW2" /> پروفیل ۲ سانتی</label>
+            <label class="chk"><input type="checkbox" id="uiW3" /> پروفیل ۳ سانتی</label>
+            <label class="chk"><input type="checkbox" id="uiW5" /> پروفیل ۵ سانتی</label>
+          </div>
+          <div>
+            <label>تب پیش‌فرض هنگام باز شدن پنل مشتری</label>
+            <select id="uiDefaultWidth">
+              <option value="2">پروفیل ۲ سانتی</option>
+              <option value="3">پروفیل ۳ سانتی</option>
+              <option value="5">پروفیل ۵ سانتی</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="margin-bottom:6px;">تنظیمات کارت بازشونده فریم (چاپ هم‌سایز و آپلود عکس):</label>
         <div class="btn-row" style="margin-bottom:12px;">
-          <label class="chk"><input type="checkbox" id="uiShowListA" /> نمایش لیست <span class="lbl-a"></span></label>
-          <label class="chk"><input type="checkbox" id="uiShowListB" /> نمایش لیست <span class="lbl-b"></span></label>
+          <label class="chk"><input type="checkbox" id="uiAllowPrint" /> فعال بودن تیک «چاپ عکس هم‌سایز قاب»</label>
+          <label class="chk"><input type="checkbox" id="uiAllowUpload" /> فعال بودن آپلود عکس توسط مشتری</label>
+          <label class="chk"><input type="checkbox" id="uiRequireUpload" /> اجباری بودن آپلود عکس هنگام زدن تیک چاپ</label>
+          <label class="chk"><input type="checkbox" id="uiShowNote" /> نمایش کادر توضیح دلخواه در کارت فریم</label>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div>
+            <label>گزینه‌های جهت قاب (با ویرگول جدا کنید)</label>
+            <input type="text" id="uiOrientOpts" placeholder="عمودی، افقی" />
+          </div>
+          <div>
+            <label>گزینه‌های پاسپارتو (با ویرگول جدا کنید)</label>
+            <input type="text" id="uiMatOpts" placeholder="بدون پاسپارتو، پاسپارتو سفید، پاسپارتو مشکی" />
+          </div>
+          <div>
+            <label>متن راهنمای کادر توضیح کارت فریم</label>
+            <input type="text" id="uiNotePlaceholder" placeholder="توضیح دلخواه (شیشه مات، آویز...)" />
+          </div>
+        </div>
+
+        <label style="margin-bottom:6px;">بخش‌های اصلی فعال در پنل مشتری:</label>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <label class="chk"><input type="checkbox" id="uiShowListA" /> نمایش بخش <span class="lbl-a"></span></label>
+          <label class="chk"><input type="checkbox" id="uiShowListB" /> نمایش بخش <span class="lbl-b"></span></label>
           <label class="chk"><input type="checkbox" id="uiShowModels" /> نمایش گالری مدل‌های فریم</label>
           <label class="chk"><input type="checkbox" id="uiAllowCustom" /> امکان سفارش ابعاد اختصاصی</label>
           <label class="chk"><input type="checkbox" id="uiShowContact" /> نمایش تلفن و آدرس کارگاه</label>
@@ -966,20 +1009,30 @@
           <label class="chk"><input type="checkbox" id="uiShipTipax" /> تیپاکس / باربری</label>
         </div>
 
-        <button type="button" class="btn btn-primary btn-sm" onclick="saveCustomerUiSettings()">ذخیره تغییرات پنل مشتری</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveCustomerUiSettings()">ذخیره همه تنظیمات پنل مشتری</button>
       </div>
 
-      <!-- کارت ۳: مدیریت مدل‌ها و آپلود مستقیم عکس فریم قاب -->
+      <!-- کارت ۳: مدیریت کامل ۳۵ مدل فریم قاب (ویرایش کد، نام، پهنا، موجودی و عکس) -->
       <div class="glass-card">
-        <div class="section-title"><h2>مدیریت مدل‌ها و عکس‌های فریم قاب (آپلود مستقیم از گالری)</h2></div>
+        <div class="section-title">
+          <h2>مدیریت مدل‌ها و عکس‌های فریم قاب (<span id="fmTotalCount">۳۵</span> مدل)</h2>
+          <button type="button" class="btn btn-sm" onclick="restoreDefault35Models()">بارگذاری ۳۵ فریم استودیویی</button>
+        </div>
         <div class="grid-3" style="margin-bottom:8px;">
-          <div><label>کد مدل *</label><input type="text" id="fmCode" placeholder="مثلاً Y-106" /></div>
+          <div><label>کد مدل *</label><input type="text" id="fmCode" placeholder="مثلاً Y-515" /></div>
           <div><label>نام مدل / رنگ *</label><input type="text" id="fmName" placeholder="مثلاً طلایی پتینه" /></div>
-          <div><label>پهنای پروفیل</label><input type="text" id="fmWidth" placeholder="مثلاً ۲ و ۳ سانتی" /></div>
+          <div>
+            <label>پهنای پروفیل</label>
+            <select id="fmWidth">
+              <option value="پروفیل ۲ سانتی">پروفیل ۲ سانتی</option>
+              <option value="پروفیل ۳ سانتی">پروفیل ۳ سانتی</option>
+              <option value="پروفیل ۵ سانتی">پروفیل ۵ سانتی</option>
+            </select>
+          </div>
         </div>
         <div class="grid-2" style="margin-bottom:10px;align-items:center;">
           <div>
-            <label>انتخاب عکس واقعی فریم از گالری گوشی/کامپیوتر (اختیاری)</label>
+            <label>انتخاب عکس فریم از گالری گوشی/کامپیوتر (اختیاری)</label>
             <input type="file" id="fmPhotoInput" accept="image/*" onchange="handleNewFramePhoto(event)" />
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
@@ -992,7 +1045,15 @@
         </div>
         <div class="btn-row" style="margin-bottom:12px;">
           <button type="button" class="btn btn-primary btn-sm" onclick="addFrameModel()">+ افزودن مدل فریم</button>
-          <span class="hint">با زدن «انتشار مستقیم»، عکس‌های جدید خودکار در پوشه frames/ گیت‌هاب آپلود می‌شوند.</span>
+          <span class="hint">برای ویرایش نام، کد، پهنا یا ناموجود کردن هر مدل روی ردیف آن تغییر دهید.</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-sm" id="fmF_all" onclick="setFmAdminFilter('all')">همه</button>
+          <button type="button" class="btn btn-sm" id="fmF_2" onclick="setFmAdminFilter('2')">۲ سانتی</button>
+          <button type="button" class="btn btn-sm" id="fmF_3" onclick="setFmAdminFilter('3')">۳ سانتی</button>
+          <button type="button" class="btn btn-sm" id="fmF_5" onclick="setFmAdminFilter('5')">۵ سانتی</button>
+          <input type="search" id="fmAdminSearch" placeholder="جستجوی کد یا نام فریم..." style="flex:1;min-width:150px;min-height:36px;padding:6px 10px;font-size:14px;" oninput="renderFrameModelsAdmin()" />
         </div>
         <div id="frameModelsAdminList"></div>
       </div>
@@ -1388,7 +1449,16 @@
           allowCustomOrders: true,
           showContactCard: true,
           checkoutHint: '',
-          enabledShips: ['pickup', 'courier', 'post', 'tipax']
+          enabledShips: ['pickup', 'courier', 'post', 'tipax'],
+          defaultWidth: '2',
+          enabledWidths: ['2', '3', '5'],
+          allowMatchingPrint: true,
+          allowPhotoUpload: true,
+          requirePhotoUpload: false,
+          orientOptions: ['عمودی', 'افقی'],
+          matOptions: ['بدون پاسپارتو', 'پاسپارتو سفید', 'پاسپارتو مشکی'],
+          showNoteInput: true,
+          notePlaceholder: 'توضیح دلخواه (مثلاً شیشه مات، آویز، پایه رومیزی...)'
         },
         frameModels: [
           {
@@ -3068,6 +3138,13 @@
     // ===== Visual Customer Panel Editor (بدون کدنویسی) =====
     let pendingNewFrameDataUri = '';
 
+    let fmAdminFilter = 'all';
+
+    function splitListStr(str, fallback) {
+      const arr = String(str || '').split(/[،,]+/).map(s => s.trim()).filter(Boolean);
+      return arr.length ? arr : fallback;
+    }
+
     function syncCustomerUiControls() {
       const ui = appData.customerUi || {};
       if (!$id('uiAnnOn')) return;
@@ -3075,6 +3152,22 @@
       $id('uiAnnText').value = ui.announcementText || '';
       $id('uiStripDesc').value = ui.brandStripDesc || '';
       $id('uiCheckoutHint').value = ui.checkoutHint || '';
+
+      const ew = Array.isArray(ui.enabledWidths) && ui.enabledWidths.length ? ui.enabledWidths : ['2', '3', '5'];
+      $id('uiW2').checked = ew.includes('2');
+      $id('uiW3').checked = ew.includes('3');
+      $id('uiW5').checked = ew.includes('5');
+      $id('uiDefaultWidth').value = ['2', '3', '5'].includes(String(ui.defaultWidth)) ? String(ui.defaultWidth) : '2';
+
+      $id('uiAllowPrint').checked = ui.allowMatchingPrint !== false;
+      $id('uiAllowUpload').checked = ui.allowPhotoUpload !== false;
+      $id('uiRequireUpload').checked = !!ui.requirePhotoUpload;
+      $id('uiShowNote').checked = ui.showNoteInput !== false;
+
+      $id('uiOrientOpts').value = (Array.isArray(ui.orientOptions) ? ui.orientOptions : ['عمودی', 'افقی']).join('، ');
+      $id('uiMatOpts').value = (Array.isArray(ui.matOptions) ? ui.matOptions : ['بدون پاسپارتو', 'پاسپارتو سفید', 'پاسپارتو مشکی']).join('، ');
+      $id('uiNotePlaceholder').value = ui.notePlaceholder || 'توضیح دلخواه (مثلاً شیشه مات، آویز، پایه رومیزی...)';
+
       $id('uiShowListA').checked = ui.showListA !== false;
       $id('uiShowListB').checked = ui.showListB !== false;
       $id('uiShowModels').checked = ui.showFrameModels !== false;
@@ -3097,6 +3190,21 @@
         enabledShips.push('pickup');
         $id('uiShipPickup').checked = true;
       }
+
+      const enabledWidths = [];
+      if ($id('uiW2').checked) enabledWidths.push('2');
+      if ($id('uiW3').checked) enabledWidths.push('3');
+      if ($id('uiW5').checked) enabledWidths.push('5');
+      if (!enabledWidths.length) {
+        enabledWidths.push('2');
+        $id('uiW2').checked = true;
+      }
+      let defW = $id('uiDefaultWidth').value;
+      if (!enabledWidths.includes(defW)) {
+        defW = enabledWidths[0];
+        $id('uiDefaultWidth').value = defW;
+      }
+
       let showA = $id('uiShowListA').checked;
       let showB = $id('uiShowListB').checked;
       if (!showA && !showB) { showA = true; $id('uiShowListA').checked = true; }
@@ -3111,10 +3219,60 @@
         showFrameModels: !!$id('uiShowModels').checked,
         allowCustomOrders: !!$id('uiAllowCustom').checked,
         showContactCard: !!$id('uiShowContact').checked,
-        enabledShips
+        enabledShips,
+        defaultWidth: defW,
+        enabledWidths,
+        allowMatchingPrint: !!$id('uiAllowPrint').checked,
+        allowPhotoUpload: !!$id('uiAllowUpload').checked,
+        requirePhotoUpload: !!$id('uiRequireUpload').checked,
+        orientOptions: splitListStr($id('uiOrientOpts').value, ['عمودی', 'افقی']),
+        matOptions: splitListStr($id('uiMatOpts').value, ['بدون پاسپارتو', 'پاسپارتو سفید', 'پاسپارتو مشکی']),
+        showNoteInput: !!$id('uiShowNote').checked,
+        notePlaceholder: ($id('uiNotePlaceholder').value || '').trim().slice(0, 90)
       };
       saveData();
       if (!silent) toast('تنظیمات پنل مشتری ذخیره شد (برای اعمال زنده روی «انتشار مستقیم» بزنید)');
+    }
+
+    async function syncFromLiveCatalog() {
+      toast('در حال خواندن تنظیمات فعلی از catalog.json...');
+      try {
+        const res = await fetch(`./catalog.json?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('فایل catalog.json پیدا نشد');
+        const live = await res.json();
+        if (live.customerUi) appData.customerUi = Object.assign(getDefaultData().customerUi, live.customerUi);
+        if (Array.isArray(live.frameModels) && live.frameModels.length) appData.frameModels = live.frameModels;
+        if (live.brandTitle) appData.brandTitle = live.brandTitle;
+        if (live.brandSlogan) appData.brandSlogan = live.brandSlogan;
+        if (live.brandSub) appData.brandSub = live.brandSub;
+        if (live.brandPhone != null) appData.brandPhone = live.brandPhone;
+        if (live.brandAddress != null) appData.brandAddress = live.brandAddress;
+        saveData();
+        syncAllUI();
+        toast('تنظیمات و ۳۵ فریم فعلی سایت همگام‌سازی شدند');
+      } catch (e) {
+        toast('خطا در دریافت از سایت: ' + e.message);
+      }
+    }
+
+    function setFmAdminFilter(k) {
+      fmAdminFilter = k;
+      renderFrameModelsAdmin();
+    }
+
+    function restoreDefault35Models() {
+      if (!confirm('لیست کامل ۳۵ فریم استودیویی یادورا جایگزین لیست فعلی فریم‌ها شود؟')) return;
+      appData.frameModels = getDefaultData().frameModels;
+      saveData();
+      renderFrameModelsAdmin();
+      toast('۳۵ فریم استودیویی بارگذاری شد');
+    }
+
+    function updateFrameModelField(idx, key, val) {
+      if (!appData.frameModels[idx]) return;
+      appData.frameModels[idx][key] = key === 'active' ? !!val : String(val || '').trim();
+      saveData();
+      if (key === 'active' || key === 'width') renderFrameModelsAdmin();
     }
 
     function compressImageToDataUri(file, maxDim = 640, quality = 0.82) {
@@ -3175,30 +3333,56 @@
 
     function renderFrameModelsAdmin() {
       const box = $id('frameModelsAdminList'); if (!box) return;
-      box.innerHTML = appData.frameModels.map((m, i) => {
+      if ($id('fmTotalCount')) $id('fmTotalCount').textContent = fa(appData.frameModels.length);
+
+      ['all', '2', '3', '5'].forEach(k => {
+        const b = $id('fmF_' + k);
+        if (b) b.classList.toggle('btn-primary', fmAdminFilter === k);
+      });
+
+      const q = enDigits(($id('fmAdminSearch') ? $id('fmAdminSearch').value : '') || '').trim().toLowerCase();
+      const filtered = appData.frameModels
+        .map((m, idx) => ({ m, idx }))
+        .filter(({ m }) => {
+          if (fmAdminFilter !== 'all' && !enDigits(m.width || '').includes(fmAdminFilter)) return false;
+          if (q && !enDigits(`${m.code} ${m.name} ${m.width}`).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+      box.innerHTML = filtered.map(({ m, idx: i }) => {
+        const isActive = m.active !== false;
         const prevSrc = m.pendingDataUri || m.image || '';
         const thumb = prevSrc
-          ? `<img src="${esc(prevSrc)}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;border:1px solid var(--card-border-strong);background:#fff;" alt="" />`
-          : `<span style="width:42px;height:42px;border-radius:8px;background:${esc(m.swatch || '#c8a165')};border:2px solid var(--card-border-strong);display:inline-block;flex-shrink:0;"></span>`;
+          ? `<img src="${esc(prevSrc)}" style="width:52px;height:40px;border-radius:8px;object-fit:cover;border:1px solid var(--card-border-strong);background:#efeae0;flex-shrink:0;" alt="" />`
+          : `<span style="width:52px;height:40px;border-radius:8px;background:${esc(m.swatch || '#c8a165')};border:2px solid var(--card-border-strong);display:inline-block;flex-shrink:0;"></span>`;
         const upId = `fmRep_${i}`;
         return `
-        <div class="stat-box" style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div class="stat-box" style="margin-bottom:8px;${isActive ? '' : 'opacity:0.58;border-style:dashed;'}">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             ${thumb}
-            <div style="min-width:0;">
-              <div><strong>${esc(m.code)} — ${esc(m.name)}</strong></div>
-              <div class="hint">${esc(m.width || '')}${m.pendingDataUri ? ' | 🟡 عکس آماده انتشار' : (m.image ? ' | ✅ دارای عکس' : '')}</div>
+            <input type="text" class="num" value="${esc(m.code)}" style="width:92px;min-height:36px;padding:5px 8px;font-size:14px;font-weight:800;" onchange="updateFrameModelField(${i},'code',this.value)" title="کد مدل" />
+            <input type="text" value="${esc(m.name)}" style="flex:1;min-width:140px;min-height:36px;padding:5px 8px;font-size:14px;font-weight:700;" onchange="updateFrameModelField(${i},'name',this.value)" title="نام مدل" />
+            <select style="width:138px;min-height:36px;padding:4px 8px;font-size:13px;" onchange="updateFrameModelField(${i},'width',this.value)">
+              <option value="پروفیل ۲ سانتی" ${enDigits(m.width||'').includes('2') ? 'selected' : ''}>پروفیل ۲ سانتی</option>
+              <option value="پروفیل ۳ سانتی" ${enDigits(m.width||'').includes('3') ? 'selected' : ''}>پروفیل ۳ سانتی</option>
+              <option value="پروفیل ۵ سانتی" ${enDigits(m.width||'').includes('5') ? 'selected' : ''}>پروفیل ۵ سانتی</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <label class="chk" style="padding:4px 10px;font-size:0.74rem;">
+              <input type="checkbox" ${isActive ? 'checked' : ''} onchange="updateFrameModelField(${i},'active',this.checked)" />
+              ${isActive ? 'موجود (نمایش در پنل مشتری)' : 'ناموجود (مخفی)'}
+            </label>
+            <div class="btn-row">
+              <input type="file" id="${upId}" accept="image/*" style="display:none;" onchange="replaceFrameModelPhoto(${i}, event)" />
+              <button type="button" class="btn btn-sm" onclick="$id('${upId}').click()">تغییر عکس</button>
+              <button type="button" class="btn btn-sm" onclick="moveFrameModel(${i},-1)" title="بالا">↑</button>
+              <button type="button" class="btn btn-sm" onclick="moveFrameModel(${i},1)" title="پایین">↓</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="delFrameModel(${i})">حذف</button>
             </div>
           </div>
-          <div class="btn-row">
-            <input type="file" id="${upId}" accept="image/*" style="display:none;" onchange="replaceFrameModelPhoto(${i}, event)" />
-            <button type="button" class="btn btn-sm" onclick="$id('${upId}').click()">تغییر عکس</button>
-            <button type="button" class="btn btn-sm" onclick="moveFrameModel(${i},-1)" title="بالا">↑</button>
-            <button type="button" class="btn btn-sm" onclick="moveFrameModel(${i},1)" title="پایین">↓</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="delFrameModel(${i})">حذف</button>
-          </div>
         </div>`;
-      }).join('') || '<p class="hint">مدلی ثبت نشده است.</p>';
+      }).join('') || '<p class="hint">مدلی با این فیلتر پیدا نشد.</p>';
     }
 
     function addFrameModel() {
@@ -3206,14 +3390,15 @@
       if (!code || !name) { toast('کد و نام مدل فریم را وارد کنید'); return; }
       appData.frameModels.push({
         code, name,
-        width: ($id('fmWidth').value || '').trim() || 'همه پهناها',
+        width: $id('fmWidth').value || 'پروفیل ۲ سانتی',
         swatch: $id('fmSwatch').value || '#c8a165',
         image: pendingNewFrameDataUri || '',
-        pendingDataUri: pendingNewFrameDataUri || ''
+        pendingDataUri: pendingNewFrameDataUri || '',
+        active: true
       });
       pendingNewFrameDataUri = '';
       $id('fmNewPreview').innerHTML = '<span>بدون عکس</span>';
-      ['fmCode', 'fmName', 'fmWidth'].forEach(k => { $id(k).value = ''; });
+      ['fmCode', 'fmName'].forEach(k => { $id(k).value = ''; });
       saveData(); renderFrameModelsAdmin(); toast('مدل فریم اضافه شد (برای انتشار دکمه انتشار مستقیم را بزنید)');
     }
     function delFrameModel(i) { appData.frameModels.splice(i, 1); saveData(); renderFrameModelsAdmin(); }
@@ -3363,11 +3548,12 @@
         name: m.name,
         width: m.width || '',
         swatch: m.swatch || '#c8a165',
-        image: m.image || ''
+        image: m.image || '',
+        active: m.active !== false
       }));
 
       return {
-        version: 3,
+        version: 5,
         updatedAt: fmtDate(Date.now()),
         brandTitle: appData.brandTitle || 'یادورا',
         brandEn: appData.brandEn || 'YADORA',
