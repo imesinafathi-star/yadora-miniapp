@@ -1436,7 +1436,7 @@
         bankSheba: '',
         bankHolder: '',
         invoiceFooter: 'یادورا (YADORA) — هر خاطره، یک یادگار | از خرید شما سپاسگزاریم',
-        margins: { lab: 10, photo: 20, retail: 40, roundMode: 1000 },
+        margins: {"lab": 22, "photo": 32, "retail": 95, "roundMode": 1000},
         tierNames: { lab: 'تعرفه عمده', photo: 'تعرفه همکار', retail: 'تعرفه تکی' },
         listNames: { A: 'انواع قاب عکس', B: 'چاپ عکس و شاسی' },
         customerUi: {
@@ -1707,29 +1707,11 @@
                     "image": "frames/y212.jpg"
           }
 ],
-        frameCols: [
-          { sk: 's1', pk: 'p1', name: 'قاب پروفیل ۲ سانتی' },
-          { sk: 's2', pk: 'p2', name: 'قاب پروفیل ۳ سانتی' },
-          { sk: 's3', pk: 'p3', name: 'قاب پروفیل ۵ سانتی' }
-        ],
-        frameRows23: [
-          { s1: '16*21', p1: 80000, s2: '20*30', p2: 135000, s3: '40*60', p3: 350000 },
-          { s1: '20*30', p1: 102000, s2: '30*40', p2: 202000, s3: '50*70', p3: 455000 },
-          { s1: '30*40', p1: 152000, s2: '50*70', p2: 372000, s3: '70*100', p3: 700000 },
-          { s1: '40*60', p1: 245000 }
-        ],
-        photoCols: [
-          { k: 'matte', name: 'چاپ مات ضدآب' },
-          { k: 'silk', name: 'چاپ سیلک' },
-          { k: 'shasi', name: 'شاسی MDF' }
-        ],
-        photoRows: [
-          { size: '13*18', matte: 24000, silk: 0, shasi: 0 },
-          { size: '16*21', matte: 33000, silk: 38000, shasi: 0 },
-          { size: '20*30', matte: 53000, silk: 60000, shasi: 80000 },
-          { size: '30*40', matte: 95000, silk: 106000, shasi: 128000 },
-          { size: '40*60', matte: 0, silk: 0, shasi: 210000 }
-        ],
+        frameCols: [{"sk": "s1", "pk": "p1", "name": "قاب ۲×۲ PVC"}, {"sk": "s2", "pk": "p2", "name": "قاب ۳ سانتی PVC"}, {"sk": "s3", "pk": "p3", "name": "قاب ۵ سانتی PVC"}, {"sk": "s4", "pk": "p4", "name": "پایه پشتی ( رومیزی)"}],
+        frameRows23: [{"s1": "9*13", "p1": 130000, "s2": "10*15", "p2": 167000, "s3": "20*25", "p3": 350000, "s4": "10*15", "p4": 33000}, {"s1": "10*15", "p1": 148000, "s2": "13*18", "p2": 200000, "s3": "20*30", "p3": 367000, "s4": "13*18", "p4": 43000}, {"s1": "13*18", "p1": 168000, "s2": "15*20", "p2": 210000, "s3": "24*30", "p3": 410000, "s4": "16*21", "p4": 48000}, {"s1": "15*20", "p1": 192000, "s2": "20*25", "p2": 232000, "s3": "25*35", "p3": 422000, "s4": "20*30", "p4": 60000}, {"s1": "20*20", "p1": 195000, "s2": "20*30", "p2": 250000, "s3": "30*30", "p3": 470000, "s4": "30*40", "p4": 108000}, {"s1": "20*25", "p1": 200000, "s2": "24*30", "p2": 268000, "s3": "30*40", "p3": 507000, "p4": 0, "s4": ""}, {"s1": "20*30", "p1": 210000, "s2": "25*35", "p2": 280000, "s3": "30*42", "p3": 528000, "p4": 0}, {"s1": "24*30", "p1": 216000, "s2": "30*30", "p2": 302000, "s3": "30*45", "p3": 540000, "p4": 0}, {"s1": "25*35", "p1": 221000, "s2": "30*40", "p2": 350000, "s3": "35*50", "p3": 637000, "p4": 0}, {"s1": "30*30", "p1": 237000, "s2": "30*45", "p2": 372000, "s3": "30*60", "p3": 658000, "p4": 0}, {"s1": "30*40", "p1": 308000, "s2": "35*50", "p2": 458000, "s3": "40*50", "p3": 658000, "p4": 0}, {"s1": "30*45", "p1": 344000, "s2": "30*60", "p2": 475000, "s3": "40*60", "p3": 712000, "p4": 0}, {"s1": "35*50", "p1": 371000, "s2": "40*50", "p2": 475000, "s3": "50*60", "p3": 782000, "p4": 0}, {"s1": "30*60", "p1": 426000, "s2": "40*60", "p2": 535000, "s3": "50*70", "p3": 895000, "p4": 0}, {"s1": "40*50", "p1": 426000, "s2": "50*60", "p2": 637000, "s3": "50*80", "p3": 955000, "p4": 0}, {"s1": "40*60", "p1": 470000, "s2": "50*70", "p2": 1, "s3": "60*80", "p3": 1, "p4": 0}, {"s1": "50*60", "p1": 567000, "s2": "60*90", "p2": 1, "s3": "60*90", "p3": 1, "p4": 0}, {"s1": "50*70", "p1": 1, "s2": "100*70", "p2": 1, "s3": "100*70", "p3": 1, "p4": 0}, {"s1": "60*90", "p1": 1, "s2": "", "p2": 0, "s3": "", "p3": 0, "p4": 0}, {"s1": "100*70", "p1": 1, "s2": "", "p2": 0, "s3": "", "p3": 0, "p4": 0}],
+        photoCols: [{"k": "matte", "name": "شاسی ۸ میل دور نوار دو شیار"}],
+        photoRows: [{"size": "10*15", "matte": 34500}, {"size": "13*18", "matte": 48000}, {"size": "21*16", "matte": 60000}, {"size": "25*20", "matte": 100000}, {"size": "20*30", "matte": 115000}, {"size": "30*40", "matte": 225000}, {"size": "35*45", "matte": 252000}, {"size": "40*60", "matte": 455000}, {"size": "50*70", "matte": 645000}, {"size": "60*90", "matte": 980000}, {"size": "100*70", "matte": 1290000}],
+        priceBackupVersion: '2026-12-27',
         customers: [
           { id: 1, name: 'فروش تکی', phone: '', address: '', tier: 'retail', isRetail: true, invoices: [], proformas: [] }
         ],
@@ -1832,6 +1814,16 @@
           }
         }
       } catch (_) {}
+      if (appData.priceBackupVersion !== '2026-12-27') {
+        const defP = getDefaultData();
+        appData.margins = defP.margins;
+        appData.frameCols = defP.frameCols;
+        appData.frameRows23 = defP.frameRows23;
+        appData.photoCols = defP.photoCols;
+        appData.photoRows = defP.photoRows;
+        appData.priceBackupVersion = '2026-12-27';
+        saveData();
+      }
       normalizeData();
       applyTheme();
       syncAllUI();
@@ -1970,7 +1962,8 @@
     // ===== Price Engine =====
     function calculateTierPrice(basePrice, tier) {
       const base = Number(basePrice) || 0;
-      if (tier === 'base' || base <= 0) return Math.round(base);
+      if (tier === 'base') return Math.round(base);
+      if (base <= 1) return 0;
       const pct = Number(appData.margins[tier]) || 0;
       const raw = base * (1 + pct / 100);
       const r = Number(appData.margins.roundMode) || 1;
@@ -3553,7 +3546,7 @@
       }));
 
       return {
-        version: 5,
+        version: 6,
         updatedAt: fmtDate(Date.now()),
         brandTitle: appData.brandTitle || 'یادورا',
         brandEn: appData.brandEn || 'YADORA',
