@@ -938,7 +938,62 @@
 
         <div style="margin-bottom:10px;">
           <label class="chk" style="margin-bottom:6px;"><input type="checkbox" id="uiAnnOn" onchange="saveCustomerUiSettings(true)" /> نمایش بنر اطلاع‌رسانی / تخفیف در بالای پنل مشتری</label>
-          <input type="text" id="uiAnnText" placeholder="مثلاً: ارسال رایگان برای سفارش‌های بالای ۲ میلیون تومان" />
+          <input type="text" id="uiAnnText" placeholder="متن بنر (در صورتی که عکس بنر آپلود نکنید نمایش داده می‌شود)" style="margin-bottom:8px;" />
+          <div class="grid-2" style="margin-bottom:8px;align-items:center;">
+            <div>
+              <label>آپلود عکس بنر سایت (نسبت ۱۶ به ۵ پیشنهادی)</label>
+              <input type="file" id="uiBannerFile" accept="image/*" onchange="handleBannerPhotoUpload(event)" />
+            </div>
+            <div>
+              <label>لینک مقصد هنگام کلیک روی بنر (اختیاری)</label>
+              <input type="text" id="uiBannerLink" class="num" placeholder="https://instagram.com/..." />
+            </div>
+          </div>
+          <div id="uiBannerPrevWrap" style="margin-bottom:8px;display:none;align-items:center;gap:10px;">
+            <img id="uiBannerPrev" style="height:52px;border-radius:8px;border:1px solid var(--card-border-strong);" alt="پیش‌نمایش بنر" />
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeBannerImage()">حذف عکس بنر</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label>هزینه اضافه پاسپارتو (تومان)</label>
+            <input type="number" id="uiMatPrice" class="num" placeholder="60000" />
+          </div>
+          <div>
+            <label>هزینه اضافه بسته‌بندی کادویی (تومان)</label>
+            <input type="number" id="uiGiftPrice" class="num" placeholder="45000" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;padding:10px;border:1px solid var(--card-border);border-radius:12px;">
+          <label class="chk" style="margin-bottom:6px;"><input type="checkbox" id="uiWholesaleOn" /> نمایش کادر درخواست همکاری عمده و مشاوره رایگان در صفحه اصلی</label>
+          <input type="text" id="uiWholesaleText" placeholder="برای همکاری عمده مشخصات خودتون رو برای ما بفرستید" />
+        </div>
+
+        <div style="margin-bottom:12px;padding:10px;border:1px solid var(--card-border);border-radius:12px;">
+          <label style="margin-bottom:6px;color:var(--accent);">مدیریت کدهای تخفیف پنل مشتری:</label>
+          <div class="grid-2" style="margin-bottom:8px;padding:8px;border:1px dashed var(--card-border);border-radius:10px;">
+            <div>
+              <label class="chk" style="margin-bottom:4px;"><input type="checkbox" id="uiFirstOrderOn" /> تخفیف ویژه اولین خرید فعال باشد</label>
+              <input type="number" id="uiFirstOrderPct" class="num" placeholder="درصد اولین خرید (مثلاً 10)" />
+            </div>
+            <div>
+              <label class="chk" style="margin-bottom:4px;"><input type="checkbox" id="uiFreeShipOn" /> ارسال رایگان بالای مبلغ مشخص فعال باشد</label>
+              <input type="number" id="uiFreeShipMin" class="num" placeholder="حداقل مبلغ تومان (مثلاً 4000000)" />
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:8px;">
+            <input type="text" id="uiDiscCode" class="num" placeholder="کد (مثلاً YADORA10)" />
+            <select id="uiDiscType">
+              <option value="pct">درصدی (٪)</option>
+              <option value="fixed">مبلغ ثابت (تومان)</option>
+            </select>
+            <input type="number" id="uiDiscVal" class="num" placeholder="مقدار (مثلاً 10)" />
+          </div>
+          <label class="chk" style="margin-bottom:8px;"><input type="checkbox" id="uiDiscFirstOnly" checked /> این کد فقط برای اولین خرید معتبر باشد (روی خرید دوم اعمال نشود)</label>
+          <button type="button" class="btn btn-primary btn-sm" style="margin-bottom:8px;" onclick="addDiscountCode()">+ افزودن کد تخفیف</button>
+          <div id="uiDiscountList"></div>
         </div>
 
         <div class="grid-2" style="margin-bottom:12px;">
@@ -1266,7 +1321,7 @@
     'use strict';
 
     const DEFAULT_LOGO = 'data:image/jpeg;base64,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';
-    const STORAGE_KEY = 'yadora_admin_v1';
+    const STORAGE_KEY = 'yadora_admin_v2';
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
@@ -1450,6 +1505,14 @@
           showContactCard: true,
           checkoutHint: '',
           enabledShips: ['pickup', 'courier', 'post', 'tipax'],
+          bannerImage: '',
+          bannerLink: '',
+          matPrice: 60000,
+          giftWrapPrice: 45000,
+          wholesaleBoxOn: true,
+          wholesaleBoxText: 'برای همکاری عمده مشخصات خودتون رو برای ما بفرستید',
+          discountCodes: [{ code: 'YADORA10', type: 'pct', value: 10, active: true }],
+        promoRules: { firstOrderDiscountOn: $id('uiFirstOrderOn') ? !!$id('uiFirstOrderOn').checked : true, firstOrderDiscountPct: $id('uiFirstOrderPct') ? Math.max(0, Math.min(80, numIn($id('uiFirstOrderPct').value))) : 10, freeShippingOn: $id('uiFreeShipOn') ? !!$id('uiFreeShipOn').checked : true, freeShippingMinAmount: $id('uiFreeShipMin') ? Math.max(0, numIn($id('uiFreeShipMin').value)) : 4000000, freeShippingText: 'ارسال رایگان برای سفارش‌های بالای ۴,۰۰۰,۰۰۰ تومان' },
           defaultWidth: '2',
           enabledWidths: ['2', '3', '5'],
           allowMatchingPrint: true,
@@ -1482,7 +1545,7 @@
     let currentPriceCategory = 'frames';
     let currentTierView = 'base';
     let activeCustomerId = null;
-    let nf = { type: 'photo', custId: null, items: [], preTgUid: '', preBuyerName: '' };
+    let nf = { type: 'retail', custId: null, items: [], preTgUid: '', preBuyerName: '' };
     let pm = null;
     let de = null;
     let leadModalState = null;
@@ -1556,7 +1619,7 @@
 
     function loadData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('visitor_pro_v1');
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -1589,7 +1652,7 @@
       if (preUid) {
         const existing = appData.customers.find(c => !c.isRetail && !c.archived && String(c.tgUserId || '') === preUid);
         if (existing) {
-          nf = { type: existing.tier, custId: existing.id, items: [], preTgUid: preUid, preBuyerName: existing.name };
+          nf = { type: 'retail', custId: existing.id, items: [], preTgUid: preUid, preBuyerName: existing.name };
         } else {
           nf = { type: 'retail', custId: null, items: [], preTgUid: preUid, preBuyerName: preName };
         }
@@ -2083,7 +2146,7 @@
       const c = appData.customers.find(x => x.id === id);
       if (!c) return;
       closeModal('customerModal');
-      nf = { type: c.tier, custId: id, items: [], preTgUid: c.tgUserId || '', preBuyerName: c.name };
+      nf = { type: 'retail', custId: id, items: [], preTgUid: c.tgUserId || '', preBuyerName: c.name };
       openPage('invoice');
     }
 
@@ -2897,6 +2960,21 @@
       if (!$id('uiAnnOn')) return;
       $id('uiAnnOn').checked = !!ui.announcementOn;
       $id('uiAnnText').value = ui.announcementText || '';
+      $id('uiBannerLink').value = ui.bannerLink || '';
+      const bPrev = ui.pendingBannerDataUri || ui.bannerImage || '';
+      $id('uiBannerPrevWrap').style.display = bPrev ? 'flex' : 'none';
+      if (bPrev) $id('uiBannerPrev').src = bPrev;
+      $id('uiMatPrice').value = ui.matPrice ?? 60000;
+      $id('uiGiftPrice').value = ui.giftWrapPrice ?? 45000;
+      $id('uiWholesaleOn').checked = ui.wholesaleBoxOn !== false;
+      $id('uiWholesaleText').value = ui.wholesaleBoxText || 'برای همکاری عمده مشخصات خودتون رو برای ما بفرستید';
+      const pr = ui.promoRules || {};
+      if ($id('uiFirstOrderOn')) $id('uiFirstOrderOn').checked = pr.firstOrderDiscountOn !== false;
+      if ($id('uiFirstOrderPct')) $id('uiFirstOrderPct').value = pr.firstOrderDiscountPct ?? 10;
+      if ($id('uiFreeShipOn')) $id('uiFreeShipOn').checked = pr.freeShippingOn !== false;
+      if ($id('uiFreeShipMin')) $id('uiFreeShipMin').value = pr.freeShippingMinAmount ?? 4000000;
+      renderDiscountCodesAdmin();
+
       $id('uiStripDesc').value = ui.brandStripDesc || '';
       $id('uiCheckoutHint').value = ui.checkoutHint || '';
 
@@ -2959,6 +3037,14 @@
       appData.customerUi = {
         announcementOn: !!$id('uiAnnOn').checked,
         announcementText: ($id('uiAnnText').value || '').trim().slice(0, 180),
+        bannerImage: (appData.customerUi && appData.customerUi.bannerImage) || '',
+        pendingBannerDataUri: (appData.customerUi && appData.customerUi.pendingBannerDataUri) || '',
+        bannerLink: ($id('uiBannerLink').value || '').trim().slice(0, 300),
+        matPrice: Math.max(0, numIn($id('uiMatPrice').value)),
+        giftWrapPrice: Math.max(0, numIn($id('uiGiftPrice').value)),
+        wholesaleBoxOn: !!$id('uiWholesaleOn').checked,
+        wholesaleBoxText: ($id('uiWholesaleText').value || '').trim().slice(0, 180) || 'برای همکاری عمده مشخصات خودتون رو برای ما بفرستید',
+        discountCodes: [],
         brandStripDesc: ($id('uiStripDesc').value || '').trim().slice(0, 160),
         checkoutHint: ($id('uiCheckoutHint').value || '').trim().slice(0, 260),
         showListA: showA,
@@ -3020,6 +3106,54 @@
       appData.frameModels[idx][key] = key === 'active' ? !!val : String(val || '').trim();
       saveData();
       if (key === 'active' || key === 'width') renderFrameModelsAdmin();
+    }
+
+        async function handleBannerPhotoUpload(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      try {
+        const uri = await compressImageToDataUri(f, 1200, 0.84);
+        appData.customerUi = appData.customerUi || {};
+        appData.customerUi.pendingBannerDataUri = uri;
+        appData.customerUi.bannerImage = uri;
+        appData.customerUi.announcementOn = true;
+        $id('uiAnnOn').checked = true;
+        saveData(); syncCustomerUiControls();
+        toast('عکس بنر آماده شد (برای انتشار دکمه انتشار مستقیم را بزنید)');
+      } catch (err) { toast(err.message); }
+      ev.target.value = '';
+    }
+    function removeBannerImage() {
+      if (!appData.customerUi) return;
+      appData.customerUi.bannerImage = '';
+      appData.customerUi.pendingBannerDataUri = '';
+      saveData(); syncCustomerUiControls();
+      toast('عکس بنر حذف شد');
+    }
+    function renderDiscountCodesAdmin() {
+      const box = $id('uiDiscountList'); if (!box) return;
+      const list = (appData.customerUi && Array.isArray(appData.customerUi.discountCodes)) ? appData.customerUi.discountCodes : [];
+      box.innerHTML = list.map((d, i) => `
+        <div class="inv-line">
+          <span><b>${esc(d.code)}</b> — ${d.type === 'fixed' ? money(d.value) + ' تومان' : fa(d.value) + '٪'}${d.firstOrderOnly ? ' (فقط اولین خرید)' : ''}</span>
+          <button type="button" class="btn btn-danger btn-sm" style="min-height:26px;padding:2px 8px;" onclick="delDiscountCode(${i})">حذف</button>
+        </div>`).join('') || '<span class="hint">کد تخفیفی ثبت نشده است.</span>';
+    }
+    function addDiscountCode() {
+      const code = ($id('uiDiscCode').value || '').trim().toUpperCase();
+      const type = $id('uiDiscType').value;
+      const value = numIn($id('uiDiscVal').value);
+      if (!code || value <= 0) { toast('کد و مقدار تخفیف را وارد کنید'); return; }
+      appData.customerUi = appData.customerUi || {};
+      appData.customerUi.discountCodes = Array.isArray(appData.customerUi.discountCodes) ? appData.customerUi.discountCodes : [];
+      const firstOrderOnly = $id('uiDiscFirstOnly') ? !!$id('uiDiscFirstOnly').checked : false;
+      appData.customerUi.discountCodes.unshift({ code, type, value, active: true, firstOrderOnly });
+      $id('uiDiscCode').value = ''; $id('uiDiscVal').value = '';
+      saveData(); renderDiscountCodesAdmin();
+      toast('کد تخفیف اضافه شد');
+    }
+    function delDiscountCode(i) {
+      appData.customerUi.discountCodes.splice(i, 1);
+      saveData(); renderDiscountCodesAdmin();
     }
 
     function compressImageToDataUri(file, maxDim = 640, quality = 0.82) {
@@ -3118,7 +3252,8 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <label class="chk" style="padding:4px 10px;font-size:0.74rem;">
               <input type="checkbox" ${isActive ? 'checked' : ''} onchange="updateFrameModelField(${i},'active',this.checked)" />
-              ${isActive ? 'موجود (نمایش در پنل مشتری)' : 'ناموجود (مخفی)'}
+              ${isActive ? 'روشن (نمایش به مشتری)' : 'خاموش (مخفی)'}
+<input type="checkbox" ${m.soldOut ? 'checked' : ''} onchange="updateFrameModelField(${i},'soldOut',this.checked)"> ناموجود
             </label>
             <div class="btn-row">
               <input type="file" id="${upId}" accept="image/*" style="display:none;" onchange="replaceFrameModelPhoto(${i}, event)" />
@@ -3262,8 +3397,8 @@
           if (!sz) return;
           const prices = {
             retail: effPrice(row, col.pk, 'retail'),
-            photo: effPrice(row, col.pk, 'photo'),
-            lab: effPrice(row, col.pk, 'lab')
+            
+            lab: 0
           };
           if (prices.retail > 0 || prices.photo > 0 || prices.lab > 0) {
             items.push({ id: `f_${ci}_${ri}`, size: sz, prices });
@@ -3280,8 +3415,8 @@
           if (!sz) return;
           const prices = {
             retail: effPrice(row, col.k, 'retail'),
-            photo: effPrice(row, col.k, 'photo'),
-            lab: effPrice(row, col.k, 'lab')
+            
+            lab: 0
           };
           if (prices.retail > 0 || prices.photo > 0 || prices.lab > 0) {
             items.push({ id: `p_${ci}_${ri}`, size: sz, prices });
@@ -3296,7 +3431,8 @@
         width: m.width || '',
         swatch: m.swatch || '#c8a165',
         image: m.image || '',
-        active: m.active !== false
+        active: m.active !== false,
+      soldOut: !!m.soldOut
       }));
 
       return {
@@ -3355,6 +3491,16 @@
         if (uploadedCount > 0) {
           saveData();
           renderFrameModelsAdmin();
+        }
+
+        // ۱.۵ آپلود خودکار عکس بنر در صورت انتخاب
+        const rawBanner = (appData.customerUi && (appData.customerUi.pendingBannerDataUri || (String(appData.customerUi.bannerImage || '').startsWith('data:image/') ? appData.customerUi.bannerImage : ''))) || '';
+        if (rawBanner && rawBanner.includes('base64,')) {
+          statusEl.textContent = '⏳ در حال آپلود عکس بنر سایت...';
+          await ghPutFile(cfg, 'frames/banner.jpg', rawBanner.split('base64,')[1], 'Upload Yadora banner image');
+          appData.customerUi.bannerImage = 'frames/banner.jpg';
+          delete appData.customerUi.pendingBannerDataUri;
+          saveData();
         }
 
         // ۲. انتشار catalog.json امن روی گیت‌هاب
@@ -3545,7 +3691,7 @@
       const th = 'background:#17140f;color:#fff;padding:8px 6px;text-align:center;font-weight:800;font-size:13px;border:1px solid #3a3326;';
       const td = 'padding:7px 6px;text-align:center;font-size:13px;border:1px solid #e0d6bf;';
       const meta = (l, v) => `<div style="flex:1;padding:8px 10px;border:1px solid #e0d6bf;border-radius:8px;background:#faf7f0;"><div style="font-size:11px;color:#8a8473;">${l}</div><div style="font-size:13.5px;font-weight:800;">${v}</div></div>`;
-      const bankBox = (pre || inv.showBank) && (appData.bankCard || appData.bankAccount)
+      const bankBox = (pre ? appData.showBankPre !== false : appData.showBankInv !== false) && (appData.bankCard || appData.bankAccount)
         ? `<div style="flex:1;border:2px solid #9a743b;border-radius:10px;padding:10px 12px;font-size:12.5px;background:#faf5e8;line-height:1.9;">
             <div style="font-weight:800;color:#9a743b;">اطلاعات پرداخت</div>
             ${appData.bankHolder ? `<div>به نام: <b>${esc(appData.bankHolder)}</b></div>` : ''}
@@ -3690,5 +3836,41 @@
 
     window.addEventListener('DOMContentLoaded', loadData);
   </script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
+const d=document.createElement('div');d.className='glass-card';
+d.innerHTML=`<h2>تخفیف‌ها و دعوت دوستان</h2><div id="prList"></div>
+<label>کد (خالی = خودکار)</label><input id="prCode"><label>نوع</label><select id="prType"><option value="pct">درصدی</option><option value="fixed">مبلغ ثابت</option><option value="freeship">ارسال رایگان</option></select>
+<label>مقدار</label><input id="prVal" type="number"><label>حداقل خرید (تومان)</label><input id="prMin" type="number"><label>تاریخ پایان</label><input id="prEnd" type="date">
+<label><input type="checkbox" id="prFirst"> فقط اولین خرید</label><button type="button" class="btn btn-primary" id="prAdd">افزودن تخفیف</button>
+<h2>دعوت دوستان</h2><label><input type="checkbox" id="rfOn"> فعال</label><label>درصد تخفیف دوست دعوت‌شده</label><input id="rfFriend" type="number"><label>درصد پاداش دعوت‌کننده</label><input id="rfReward" type="number"><label>اعتبار پاداش (روز)</label><input id="rfDays" type="number">
+<p>بعد از تغییر، فایل پشتیبان را برای بات بفرستید.</p>`;
+(document.getElementById('page-settings')||document.body).appendChild(d);
+const $=i=>document.getElementById(i);
+const list=()=>{$('prList').replaceChildren(...(appData.promos||[]).map((p,n)=>{const r=document.createElement('div');r.textContent=[p.code||'خودکار',p.type==='freeship'?'ارسال رایگان':p.value+(p.type==='pct'?'٪':' تومان'),p.min?'از '+p.min:'',p.firstOnly?'اولین خرید':'',p.end?'تا '+p.end:''].filter(Boolean).join(' | ')+' ';
+for(const [t,f] of [[p.active?'روشن':'خاموش',()=>p.active=!p.active],['حذف',()=>appData.promos.splice(n,1)]]){const b=document.createElement('button');b.type='button';b.className='btn btn-sm';b.textContent=t;b.onclick=()=>{f();saveData();list()};r.append(b)}return r}))};
+$('prAdd').onclick=()=>{const type=$('prType').value,value=+$('prVal').value||0;if(type!=='freeship'&&(value<=0||(type==='pct'&&value>100)))return $('prVal').focus();
+(appData.promos=appData.promos||[]).push({code:$('prCode').value.trim().toUpperCase(),type,value,min:+$('prMin').value||0,end:$('prEnd').value,firstOnly:$('prFirst').checked,active:true});saveData();list()};
+const r=appData.referral||{};$('rfOn').checked=!!r.on;$('rfFriend').value=r.friendPct||10;$('rfReward').value=r.rewardPct||20;$('rfDays').value=r.days||30;
+for(const i of ['rfOn','rfFriend','rfReward','rfDays'])$(i).onchange=()=>{appData.referral={on:$('rfOn').checked,friendPct:+$('rfFriend').value,rewardPct:+$('rfReward').value,days:+$('rfDays').value};saveData()};
+list()},0));
+</script>
+<style>[data-page="customers"],[data-page="leads"],#page-customers,#page-leads,#pill-lab,#pill-photo,#nfTypePills,
+[onclick*="'workshop'"],[onclick*="'shops'"],.x-hide{display:none!important}</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
+  const hide=(id,sel)=>{const e=document.getElementById(id);if(e){const b=sel?e.closest(sel):e.closest('label')||e.parentElement;b&&b.classList.add('x-hide')}};
+  ['marginLab','marginPhoto'].forEach(i=>{const e=document.getElementById(i);e&&e.parentElement.classList.add('x-hide')});
+  ['statUnpaidCustomer','statWorkshopTotal'].forEach(i=>hide(i,'.stat-box'));
+  ['uiShowListA','uiShowModels','uiAllowCustom','nfShowBank','setShowBankDefault'].forEach(i=>hide(i));
+  document.querySelectorAll('#page-accounting h2').forEach(h=>{if(!/داشبورد/.test(h.textContent)&&/تسویه|تفکیک|چک/.test(h.textContent)){const c=h.closest('.glass-card');if(c&&/داشبورد/.test(c.querySelector('h2').textContent)){for(let e=h.parentElement;e;e=e.nextElementSibling)e.classList.add('x-hide')}else c?.classList.add('x-hide')}});
+  appData.tierNames.retail='لیست فروش';
+  const d=document.createElement('div');d.className='glass-card';
+  d.innerHTML='<label><input type="checkbox" id="bkPre"> اطلاعات حساب روی پیش‌فاکتور</label><label><input type="checkbox" id="bkInv"> اطلاعات حساب روی فاکتور</label>';
+  (document.getElementById('page-settings')||document.body).appendChild(d);
+  const $=i=>document.getElementById(i);
+  for(const [i,k] of [['bkPre','showBankPre'],['bkInv','showBankInv']]){$(i).checked=appData[k]!==false;$(i).onchange=e=>{appData[k]=e.target.checked;saveData()}}
+},0));
+</script>
 </body>
 </html>

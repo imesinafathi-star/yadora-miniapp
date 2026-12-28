@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 10,
   "updatedAt": "۱۴۰۵/۱۰/۰۷",
   "brandTitle": "یادورا",
   "brandEn": "YADORA",
@@ -900,7 +900,113 @@
       ]
     }
   ],
-  "categoriesB": [],
+  "categoriesB": [
+    {
+      "id": "p_matte",
+      "name": "چاپ عکس مات ضدآب",
+      "items": [
+        {
+          "id": "p_matte_0",
+          "size": "10*15",
+          "prices": {
+            "retail": 67000,
+            "photo": 46000,
+            "lab": 42000
+          }
+        },
+        {
+          "id": "p_matte_1",
+          "size": "13*18",
+          "prices": {
+            "retail": 94000,
+            "photo": 63000,
+            "lab": 59000
+          }
+        },
+        {
+          "id": "p_matte_2",
+          "size": "21*16",
+          "prices": {
+            "retail": 117000,
+            "photo": 79000,
+            "lab": 73000
+          }
+        },
+        {
+          "id": "p_matte_3",
+          "size": "25*20",
+          "prices": {
+            "retail": 195000,
+            "photo": 132000,
+            "lab": 122000
+          }
+        },
+        {
+          "id": "p_matte_4",
+          "size": "20*30",
+          "prices": {
+            "retail": 224000,
+            "photo": 152000,
+            "lab": 140000
+          }
+        },
+        {
+          "id": "p_matte_5",
+          "size": "30*40",
+          "prices": {
+            "retail": 439000,
+            "photo": 297000,
+            "lab": 274000
+          }
+        },
+        {
+          "id": "p_matte_6",
+          "size": "35*45",
+          "prices": {
+            "retail": 491000,
+            "photo": 333000,
+            "lab": 307000
+          }
+        },
+        {
+          "id": "p_matte_7",
+          "size": "40*60",
+          "prices": {
+            "retail": 887000,
+            "photo": 601000,
+            "lab": 555000
+          }
+        },
+        {
+          "id": "p_matte_8",
+          "size": "50*70",
+          "prices": {
+            "retail": 1258000,
+            "photo": 851000,
+            "lab": 787000
+          }
+        },
+        {
+          "id": "p_matte_9",
+          "size": "60*90",
+          "prices": {
+            "retail": 1911000,
+            "photo": 1294000,
+            "lab": 1196000
+          }
+        },
+        {
+          "id": "p_matte_10",
+          "size": "100*70",
+          "prices": {
+            "retail": 2516000,
+            "photo": 1703000,
+            "lab": 1574000
+          }
+        }
+      ]
+    }
+  ],
   "customerUi": {
     "announcementOn": true,
     "announcementText": "سلام خوش قلب ، مرسی از اعتمادت",
@@ -934,6 +1040,30 @@
       "پاسپارتو مشکی"
     ],
     "showNoteInput": true,
-    "notePlaceholder": "توضیح دلخواه (مثلاً شیشه مات، آویز، پایه رومیزی...)"
+    "notePlaceholder": "توضیح دلخواه (مثلاً شیشه مات، آویز، پایه رومیزی...)",
+    "bannerImage": "",
+    "bannerLink": "",
+    "matPrice": 60000,
+    "giftWrapPrice": 45000,
+    "wholesaleBoxOn": true,
+    "wholesaleBoxText": "برای همکاری عمده مشخصات خودتون رو برای ما بفرستید",
+    "discountCodes": [
+      {
+        "code": "YADORA10",
+        "type": "pct",
+        "value": 10,
+        "active": true,
+        "firstOrderOnly": true,
+        "minSubtotal": 0
+      }
+    ],
+    "promoRules": {
+      "firstOrderDiscountOn": true,
+      "firstOrderDiscountPct": 10,
+      "freeShippingOn": true,
+      "freeShippingMinAmount": 4000000,
+      "freeShippingText": "ارسال رایگان برای سفارش‌های بالای ۴,۰۰۰,۰۰۰ تومان"
+    },
+    "promoRulesText": "۱۰٪ تخفیف ویژه اولین خرید • ارسال رایگان برای سفارش‌های بالای ۴,۰۰۰,۰۰۰ تومان"
   }
 }
