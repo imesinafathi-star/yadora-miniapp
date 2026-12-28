@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 8,
   "updatedAt": "۱۴۰۵/۱۰/۰۷",
   "brandTitle": "یادورا",
   "brandEn": "YADORA",
@@ -16,8 +16,8 @@
     "retail": "تعرفه تکی"
   },
   "listNames": {
-    "A": "انواع قاب عکس",
-    "B": "چاپ عکس و شاسی"
+    "A": "انواع قاب و شاسی",
+    "B": "چاپ عکس"
   },
   "frameModels": [
     {
@@ -793,9 +793,7 @@
           }
         }
       ]
-    }
-  ],
-  "categoriesB": [
+    },
     {
       "id": "p0",
       "name": "شاسی ۸ میل دور نوار دو شیار",
@@ -902,6 +900,7 @@
       ]
     }
   ],
+  "categoriesB": [],
   "customerUi": {
     "announcementOn": true,
     "announcementText": "سلام خوش قلب ، مرسی از اعتمادت",
@@ -936,267 +935,5 @@
     ],
     "showNoteInput": true,
     "notePlaceholder": "توضیح دلخواه (مثلاً شیشه مات، آویز، پایه رومیزی...)"
-  },
-  "frameModels": [
-    {
-      "code": "Y-101",
-      "name": "مشکی مات کلاسیک",
-      "width": "همه پهناها",
-      "swatch": "#1c1c1e",
-      "image": "frames/y-101.jpg",
-      "active": true
-    },
-    {
-      "code": "Y-102",
-      "name": "سفید صدفی",
-      "width": "همه پهناها",
-      "swatch": "#f5f3ee",
-      "image": "",
-      "active": true
-    },
-    {
-      "code": "Y-103",
-      "name": "طلایی یادورا",
-      "width": "۳ و ۵ سانتی",
-      "swatch": "#b89050",
-      "image": "",
-      "active": true
-    },
-    {
-      "code": "Y-104",
-      "name": "طرح چوب گردویی",
-      "width": "۲ و ۳ سانتی",
-      "swatch": "#6f4e37",
-      "image": "",
-      "active": true
-    },
-    {
-      "code": "Y-105",
-      "name": "طرح چوب راش روشن",
-      "width": "۲ و ۳ سانتی",
-      "swatch": "#c8a27a",
-      "image": "",
-      "active": true
-    }
-  ],
-  "categoriesA": [
-    {
-      "id": "f0",
-      "name": "قاب پروفیل ۲ سانتی",
-      "items": [
-        {
-          "id": "f_0_0",
-          "size": "16*21",
-          "prices": {
-            "retail": 112000,
-            "photo": 96000,
-            "lab": 88000
-          }
-        },
-        {
-          "id": "f_0_1",
-          "size": "20*30",
-          "prices": {
-            "retail": 143000,
-            "photo": 122000,
-            "lab": 112000
-          }
-        },
-        {
-          "id": "f_0_2",
-          "size": "30*40",
-          "prices": {
-            "retail": 213000,
-            "photo": 182000,
-            "lab": 167000
-          }
-        },
-        {
-          "id": "f_0_3",
-          "size": "40*60",
-          "prices": {
-            "retail": 343000,
-            "photo": 294000,
-            "lab": 270000
-          }
-        }
-      ]
-    },
-    {
-      "id": "f1",
-      "name": "قاب پروفیل ۳ سانتی",
-      "items": [
-        {
-          "id": "f_1_0",
-          "size": "20*30",
-          "prices": {
-            "retail": 189000,
-            "photo": 162000,
-            "lab": 149000
-          }
-        },
-        {
-          "id": "f_1_1",
-          "size": "30*40",
-          "prices": {
-            "retail": 283000,
-            "photo": 242000,
-            "lab": 222000
-          }
-        },
-        {
-          "id": "f_1_2",
-          "size": "50*70",
-          "prices": {
-            "retail": 521000,
-            "photo": 446000,
-            "lab": 409000
-          }
-        }
-      ]
-    },
-    {
-      "id": "f2",
-      "name": "قاب پروفیل ۵ سانتی",
-      "items": [
-        {
-          "id": "f_2_0",
-          "size": "40*60",
-          "prices": {
-            "retail": 490000,
-            "photo": 420000,
-            "lab": 385000
-          }
-        },
-        {
-          "id": "f_2_1",
-          "size": "50*70",
-          "prices": {
-            "retail": 637000,
-            "photo": 546000,
-            "lab": 501000
-          }
-        },
-        {
-          "id": "f_2_2",
-          "size": "70*100",
-          "prices": {
-            "retail": 980000,
-            "photo": 840000,
-            "lab": 770000
-          }
-        }
-      ]
-    }
-  ],
-  "categoriesB": [
-    {
-      "id": "p0",
-      "name": "چاپ مات ضدآب",
-      "items": [
-        {
-          "id": "p_0_0",
-          "size": "13*18",
-          "prices": {
-            "retail": 34000,
-            "photo": 29000,
-            "lab": 26000
-          }
-        },
-        {
-          "id": "p_0_1",
-          "size": "16*21",
-          "prices": {
-            "retail": 46000,
-            "photo": 40000,
-            "lab": 36000
-          }
-        },
-        {
-          "id": "p_0_2",
-          "size": "20*30",
-          "prices": {
-            "retail": 74000,
-            "photo": 64000,
-            "lab": 58000
-          }
-        },
-        {
-          "id": "p_0_3",
-          "size": "30*40",
-          "prices": {
-            "retail": 133000,
-            "photo": 114000,
-            "lab": 105000
-          }
-        }
-      ]
-    },
-    {
-      "id": "p1",
-      "name": "چاپ سیلک",
-      "items": [
-        {
-          "id": "p_1_1",
-          "size": "16*21",
-          "prices": {
-            "retail": 53000,
-            "photo": 46000,
-            "lab": 42000
-          }
-        },
-        {
-          "id": "p_1_2",
-          "size": "20*30",
-          "prices": {
-            "retail": 84000,
-            "photo": 72000,
-            "lab": 66000
-          }
-        },
-        {
-          "id": "p_1_3",
-          "size": "30*40",
-          "prices": {
-            "retail": 148000,
-            "photo": 127000,
-            "lab": 117000
-          }
-        }
-      ]
-    },
-    {
-      "id": "p2",
-      "name": "شاسی MDF",
-      "items": [
-        {
-          "id": "p_2_2",
-          "size": "20*30",
-          "prices": {
-            "retail": 112000,
-            "photo": 96000,
-            "lab": 88000
-          }
-        },
-        {
-          "id": "p_2_3",
-          "size": "30*40",
-          "prices": {
-            "retail": 179000,
-            "photo": 154000,
-            "lab": 141000
-          }
-        },
-        {
-          "id": "p_2_4",
-          "size": "40*60",
-          "prices": {
-            "retail": 294000,
-            "photo": 252000,
-            "lab": 231000
-          }
-        }
-      ]
-    }
-  ]
+  }
 }
